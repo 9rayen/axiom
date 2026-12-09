@@ -24,7 +24,9 @@ jobs:
         run: npm ci
       - name: Generate the iOS project
         working-directory: app
-        run: npx expo prebuild --platform ios --clean
+        run: |
+          npx expo prebuild --platform ios --clean
+          ls -d ios/*.xcworkspace  # fail here if pod install failed
       - name: Build (no code signing)
         working-directory: app/ios
         run: |
