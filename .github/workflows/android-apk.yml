@@ -1,0 +1,36 @@
+# Builds an installable AXIOM.apk (release build, signed with the debug key; fine for testing).
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_COMPILE_URL: ${{ secrets.EXPO_PUBLIC_COMPILE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_DEV_UNLOCK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Build the game bundle
+        working-directory: game
+        run: npm ci && npm run build
+      - name: Install app dependencies
+        working-directory: app
+        run: npm ci
+      - name: Generate the Android project
+        working-directory: app
+        run: npx expo prebuild --platform android --clean
+      - name: Assemble
+        working-directory: app/android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Collect
+        run: cp app/android/app/build/outputs/apk/release/app-release.apk AXIOM.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: AXIOM-apk, path: AXIOM.apk }

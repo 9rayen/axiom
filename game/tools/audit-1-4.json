@@ -1,0 +1,613 @@
+[
+ {
+  "id": "1-1",
+  "name": "First Law",
+  "slots": 3,
+  "intended": 1,
+  "probes": 19,
+  "singles": 6,
+  "winners": [
+   "I jump twice as high",
+   "I can double jump",
+   "gravity reverses when I jump",
+   "gravity is weak",
+   "walls are bouncy",
+   "everything is bouncy"
+  ],
+  "ms": 8071
+ },
+ {
+  "id": "1-2",
+  "name": "Upside",
+  "slots": 3,
+  "intended": 1,
+  "probes": 19,
+  "singles": 3,
+  "winners": [
+   "I jump twice as high",
+   "gravity reverses when I jump",
+   "the world is upside down"
+  ],
+  "ms": 9236
+ },
+ {
+  "id": "1-3",
+  "name": "Steps",
+  "slots": 3,
+  "intended": 1,
+  "probes": 19,
+  "singles": 7,
+  "winners": [
+   "I jump twice as high",
+   "I can double jump",
+   "gravity reverses when I jump",
+   "gravity is weak",
+   "the world is upside down",
+   "walls are bouncy",
+   "everything is bouncy"
+  ],
+  "ms": 3736
+ },
+ {
+  "id": "1-4",
+  "name": "Spike Field",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 7,
+  "winners": [
+   "gravity reverses when I jump",
+   "gravity is weak",
+   "spikes are harmless",
+   "spikes disappear",
+   "spikes freeze",
+   "spikes turn into stone",
+   "everything is harmless"
+  ],
+  "ms": 7937
+ },
+ {
+  "id": "1-5",
+  "name": "Chasm",
+  "slots": 3,
+  "intended": 1,
+  "probes": 19,
+  "singles": 1,
+  "winners": [
+   "gravity reverses when I jump"
+  ],
+  "ms": 7547
+ },
+ {
+  "id": "1-6",
+  "name": "The Well",
+  "slots": 3,
+  "intended": 1,
+  "probes": 19,
+  "singles": 2,
+  "winners": [
+   "gravity reverses when I jump",
+   "the world is upside down"
+  ],
+  "ms": 9498
+ },
+ {
+  "id": "1-7",
+  "name": "Low Tunnel",
+  "slots": 3,
+  "intended": 1,
+  "probes": 19,
+  "singles": 5,
+  "winners": [
+   "I can double jump",
+   "I move faster",
+   "gravity reverses when I jump",
+   "gravity is weak",
+   "the world is upside down"
+  ],
+  "ms": 5178
+ },
+ {
+  "id": "1-8",
+  "name": "Spiked Sky",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 4,
+  "winners": [
+   "I jump twice as high",
+   "gravity is weak",
+   "walls are bouncy",
+   "everything is bouncy"
+  ],
+  "ms": 12107
+ },
+ {
+  "id": "1-9",
+  "name": "Ceiling Walk",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 2,
+  "winners": [
+   "gravity reverses when I jump",
+   "the world is upside down"
+  ],
+  "ms": 8262
+ },
+ {
+  "id": "1-10",
+  "name": "The Climb",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 0,
+  "winners": [],
+  "ms": 16019
+ },
+ {
+  "id": "1-11",
+  "name": "No Way Over",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 5,
+  "winners": [
+   "I jump twice as high",
+   "I move faster",
+   "gravity is weak",
+   "walls are bouncy",
+   "everything is bouncy"
+  ],
+  "ms": 12364
+ },
+ {
+  "id": "1-12",
+  "name": "Graduation",
+  "slots": 3,
+  "intended": 2,
+  "probes": 27,
+  "singles": 0,
+  "winners": [],
+  "ms": 11506
+ },
+ {
+  "id": "2-1",
+  "name": "Blue Door",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 0,
+  "winners": [],
+  "ms": 16049
+ },
+ {
+  "id": "2-2",
+  "name": "Glass Floor",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 2,
+  "winners": [
+   "I can walk through crystal",
+   "crystal disappears"
+  ],
+  "ms": 15796
+ },
+ {
+  "id": "2-3",
+  "name": "Ghost Wall",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 2,
+  "winners": [
+   "I can walk through walls",
+   "walls disappear"
+  ],
+  "ms": 14550
+ },
+ {
+  "id": "2-4",
+  "name": "Still Water",
+  "slots": 3,
+  "intended": 1,
+  "probes": 26,
+  "singles": 10,
+  "winners": [
+   "gravity reverses when I jump",
+   "I can walk on water",
+   "water is harmless",
+   "water is bouncy",
+   "water disappears",
+   "water freezes",
+   "water turns into stone",
+   "everything is solid",
+   "everything is harmless",
+   "everything is bouncy"
+  ],
+  "ms": 5682
+ },
+ {
+  "id": "2-5",
+  "name": "Blue Everything",
+  "slots": 3,
+  "intended": 2,
+  "probes": 34,
+  "singles": 0,
+  "winners": [],
+  "ms": 15924
+ },
+ {
+  "id": "2-6",
+  "name": "Deep End",
+  "slots": 3,
+  "intended": 1,
+  "probes": 26,
+  "singles": 3,
+  "winners": [
+   "water is harmless",
+   "water disappears",
+   "everything is harmless"
+  ],
+  "ms": 13150
+ },
+ {
+  "id": "2-7",
+  "name": "Under Glass",
+  "slots": 3,
+  "intended": 2,
+  "probes": 27,
+  "singles": 0,
+  "winners": [],
+  "ms": 15946
+ },
+ {
+  "id": "2-8",
+  "name": "Waterfall",
+  "slots": 3,
+  "intended": 1,
+  "probes": 26,
+  "singles": 3,
+  "winners": [
+   "water is harmless",
+   "water disappears",
+   "everything is harmless"
+  ],
+  "ms": 12701
+ },
+ {
+  "id": "2-9",
+  "name": "Lake Ceiling",
+  "slots": 3,
+  "intended": 2,
+  "probes": 26,
+  "singles": 0,
+  "winners": [],
+  "ms": 14992
+ },
+ {
+  "id": "2-10",
+  "name": "Stand on Glass",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 0,
+  "winners": [],
+  "ms": 15841
+ },
+ {
+  "id": "2-11",
+  "name": "Three Deep",
+  "slots": 3,
+  "intended": 2,
+  "probes": 26,
+  "singles": 0,
+  "winners": [],
+  "ms": 13973
+ },
+ {
+  "id": "2-12",
+  "name": "Matter Exam",
+  "slots": 3,
+  "intended": 3,
+  "probes": 34,
+  "singles": 0,
+  "winners": [],
+  "ms": 15282
+ },
+ {
+  "id": "3-1",
+  "name": "Lava Lake",
+  "slots": 3,
+  "intended": 1,
+  "probes": 35,
+  "singles": 5,
+  "winners": [
+   "lava is harmless",
+   "lava disappears",
+   "lava freezes",
+   "lava turns into stone",
+   "everything is harmless"
+  ],
+  "ms": 7425
+ },
+ {
+  "id": "3-2",
+  "name": "Fire Wall",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 3,
+  "winners": [
+   "fire is harmless",
+   "fire disappears",
+   "everything is harmless"
+  ],
+  "ms": 12806
+ },
+ {
+  "id": "3-3",
+  "name": "Fire & Ice",
+  "slots": 3,
+  "intended": 2,
+  "probes": 34,
+  "singles": 1,
+  "winners": [
+   "everything is harmless"
+  ],
+  "ms": 16165
+ },
+ {
+  "id": "3-4",
+  "name": "Burnt Offering",
+  "slots": 3,
+  "intended": 1,
+  "probes": 43,
+  "singles": 0,
+  "winners": [],
+  "ms": 28721
+ },
+ {
+  "id": "3-5",
+  "name": "Frozen Vault",
+  "slots": 3,
+  "intended": 1,
+  "probes": 26,
+  "singles": 2,
+  "winners": [
+   "I can walk through ice",
+   "ice disappears"
+  ],
+  "ms": 13262
+ },
+ {
+  "id": "3-6",
+  "name": "Firewalk",
+  "slots": 3,
+  "intended": 1,
+  "probes": 35,
+  "singles": 5,
+  "winners": [
+   "fire is harmless",
+   "fire disappears",
+   "fire freezes",
+   "fire turns into stone",
+   "everything is harmless"
+  ],
+  "ms": 7985
+ },
+ {
+  "id": "3-7",
+  "name": "Burning Bridge",
+  "slots": 3,
+  "intended": 1,
+  "probes": 43,
+  "singles": 0,
+  "winners": [],
+  "ms": 27349
+ },
+ {
+  "id": "3-8",
+  "name": "Hot and Cold",
+  "slots": 3,
+  "intended": 2,
+  "probes": 34,
+  "singles": 1,
+  "winners": [
+   "everything is harmless"
+  ],
+  "ms": 13218
+ },
+ {
+  "id": "3-9",
+  "name": "Ash Garden",
+  "slots": 3,
+  "intended": 1,
+  "probes": 43,
+  "singles": 0,
+  "winners": [],
+  "ms": 24139
+ },
+ {
+  "id": "3-10",
+  "name": "Fire Pit",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 3,
+  "winners": [
+   "lava is harmless",
+   "lava disappears",
+   "everything is harmless"
+  ],
+  "ms": 12548
+ },
+ {
+  "id": "3-11",
+  "name": "Frozen Stairs",
+  "slots": 3,
+  "intended": 1,
+  "probes": 34,
+  "singles": 6,
+  "winners": [
+   "I can walk on water",
+   "water is bouncy",
+   "water freezes",
+   "water turns into stone",
+   "everything is solid",
+   "everything is bouncy"
+  ],
+  "ms": 7924
+ },
+ {
+  "id": "3-12",
+  "name": "Volcano",
+  "slots": 3,
+  "intended": 3,
+  "probes": 50,
+  "singles": 0,
+  "winners": [],
+  "ms": 14559
+ },
+ {
+  "id": "4-1",
+  "name": "Bounce House",
+  "slots": 3,
+  "intended": 1,
+  "probes": 19,
+  "singles": 2,
+  "winners": [
+   "I jump twice as high",
+   "gravity reverses when I jump"
+  ],
+  "ms": 8911
+ },
+ {
+  "id": "4-2",
+  "name": "Spectrum",
+  "slots": 1,
+  "intended": 1,
+  "probes": 34,
+  "singles": 0,
+  "winners": [],
+  "ms": 22422
+ },
+ {
+  "id": "4-3",
+  "name": "Everything",
+  "slots": 2,
+  "intended": 1,
+  "probes": 43,
+  "singles": 1,
+  "winners": [
+   "everything is harmless"
+  ],
+  "ms": 13581
+ },
+ {
+  "id": "4-4",
+  "name": "Painter",
+  "slots": 2,
+  "intended": 2,
+  "probes": 42,
+  "singles": 0,
+  "winners": [],
+  "ms": 17197
+ },
+ {
+  "id": "4-5",
+  "name": "Water Spring",
+  "slots": 3,
+  "intended": 1,
+  "probes": 34,
+  "singles": 4,
+  "winners": [
+   "gravity reverses when I jump",
+   "gravity is weak",
+   "walls are bouncy",
+   "everything is bouncy"
+  ],
+  "ms": 17733
+ },
+ {
+  "id": "4-6",
+  "name": "The Shaft",
+  "slots": 3,
+  "intended": 2,
+  "probes": 35,
+  "singles": 0,
+  "winners": [],
+  "ms": 20009
+ },
+ {
+  "id": "4-7",
+  "name": "Sky Lava",
+  "slots": 3,
+  "intended": 2,
+  "probes": 27,
+  "singles": 0,
+  "winners": [],
+  "ms": 16049
+ },
+ {
+  "id": "4-8",
+  "name": "Wet Fire",
+  "slots": 3,
+  "intended": 2,
+  "probes": 34,
+  "singles": 3,
+  "winners": [
+   "fire is harmless",
+   "fire disappears",
+   "everything is harmless"
+  ],
+  "ms": 18851
+ },
+ {
+  "id": "4-9",
+  "name": "Molten Spring",
+  "slots": 3,
+  "intended": 2,
+  "probes": 27,
+  "singles": 2,
+  "winners": [
+   "gravity reverses when I jump",
+   "the world is upside down"
+  ],
+  "ms": 10557
+ },
+ {
+  "id": "4-10",
+  "name": "Prism",
+  "slots": 3,
+  "intended": 2,
+  "probes": 50,
+  "singles": 0,
+  "winners": [],
+  "ms": 18788
+ },
+ {
+  "id": "4-11",
+  "name": "Bed of Nails",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 2,
+  "winners": [
+   "spikes freeze",
+   "spikes turn into stone"
+  ],
+  "ms": 5985
+ },
+ {
+  "id": "4-12",
+  "name": "Observatory",
+  "slots": 3,
+  "intended": 3,
+  "probes": 35,
+  "singles": 0,
+  "winners": [],
+  "ms": 12935
+ }
+]

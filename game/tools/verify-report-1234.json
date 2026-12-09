@@ -1,0 +1,1058 @@
+[
+ {
+  "id": "1-1",
+  "name": "First Law",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I jump higher",
+    "ok": true,
+    "mode": "static10",
+    "exp": 45
+   },
+   {
+    "s": "I can double jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 118
+   },
+   {
+    "s": "gravity is weak",
+    "ok": true,
+    "mode": "static10",
+    "exp": 94
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "1-2",
+  "name": "Upside",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "gravity reverses when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 679
+   },
+   {
+    "s": "gravity is weak + I can double jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 1343
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "1-3",
+  "name": "Steps",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I can double jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 40
+   },
+   {
+    "s": "I jump higher",
+    "ok": true,
+    "mode": "static10",
+    "exp": 2516
+   },
+   {
+    "s": "gravity reverses when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 88
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "1-4",
+  "name": "Spike Field",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "spikes are harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   },
+   {
+    "s": "gravity is weak",
+    "ok": true,
+    "mode": "static10",
+    "exp": 4790
+   },
+   {
+    "s": "gravity reverses when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 1517
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "1-5",
+  "name": "Chasm",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "gravity reverses when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 1752
+   },
+   {
+    "s": "gravity is weak",
+    "ok": true,
+    "mode": "static10",
+    "exp": 11291
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "1-6",
+  "name": "The Well",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 17310
+   },
+   {
+    "s": "the world is upside down",
+    "ok": true,
+    "mode": "static10",
+    "exp": 191
+   },
+   {
+    "s": "gravity reverses when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 90
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "1-7",
+  "name": "Low Tunnel",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I move faster",
+    "ok": true,
+    "mode": "static10",
+    "exp": 244
+   },
+   {
+    "s": "I can double jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 241
+   },
+   {
+    "s": "gravity reverses when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 186
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "1-8",
+  "name": "Spiked Sky",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I jump higher",
+    "ok": true,
+    "mode": "static10",
+    "exp": 2630
+   },
+   {
+    "s": "gravity is weak",
+    "ok": true,
+    "mode": "static10",
+    "exp": 34
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "1-9",
+  "name": "Ceiling Walk",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "the world is upside down",
+    "ok": true,
+    "mode": "static10",
+    "exp": 19
+   },
+   {
+    "s": "gravity reverses when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 20
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "1-10",
+  "name": "The Climb",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I jump higher",
+    "ok": true,
+    "mode": "static10",
+    "exp": 25051
+   },
+   {
+    "s": "gravity is weak",
+    "ok": true,
+    "mode": "static10",
+    "exp": 49298
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "1-11",
+  "name": "No Way Over",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "gravity is weak",
+    "ok": true,
+    "mode": "static10",
+    "exp": 2187
+   },
+   {
+    "s": "I move faster",
+    "ok": true,
+    "mode": "static10",
+    "exp": 800
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "1-12",
+  "name": "Graduation",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I jump twice as high + I move faster",
+    "ok": true,
+    "mode": "static10",
+    "exp": 14681
+   },
+   {
+    "s": "gravity is weak + I can double jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 7759
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "2-1",
+  "name": "Blue Door",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I can walk through anything blue",
+    "ok": true,
+    "mode": "live10",
+    "exp": 38
+   },
+   {
+    "s": "crystals disappear",
+    "ok": true,
+    "mode": "live10",
+    "exp": 38
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "2-2",
+  "name": "Glass Floor",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "crystal is passable",
+    "ok": true,
+    "mode": "static10",
+    "exp": 17
+   },
+   {
+    "s": "crystals disappear",
+    "ok": true,
+    "mode": "static10",
+    "exp": 17
+   },
+   {
+    "s": "I can walk through crystal",
+    "ok": true,
+    "mode": "static10",
+    "exp": 17
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "2-3",
+  "name": "Ghost Wall",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I can walk through walls",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "walls disappear",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "2-4",
+  "name": "Still Water",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I can walk on water",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "water freezes",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "anything blue is solid",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "2-5",
+  "name": "Blue Everything",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I can walk on water + crystals disappear",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "water freezes + I can walk through anything blue",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "2-6",
+  "name": "Deep End",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "water is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 20
+   },
+   {
+    "s": "water disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 20
+   },
+   {
+    "s": "I can breathe underwater",
+    "ok": true,
+    "mode": "static10",
+    "exp": 20
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "2-7",
+  "name": "Under Glass",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "gravity reverses when I jump + crystal is passable",
+    "ok": true,
+    "mode": "static10",
+    "exp": 19
+   },
+   {
+    "s": "the world is upside down + crystals disappear",
+    "ok": true,
+    "mode": "static10",
+    "exp": 19
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "2-8",
+  "name": "Waterfall",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "water is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "water disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "I can breathe underwater",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "2-9",
+  "name": "Lake Ceiling",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "gravity reverses when I jump + water is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 19
+   },
+   {
+    "s": "the world is upside down + water is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 19
+   },
+   {
+    "s": "gravity reverses when I jump + water disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 19
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "2-10",
+  "name": "Stand on Glass",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I can walk through walls",
+    "ok": true,
+    "mode": "live10",
+    "exp": 38
+   },
+   {
+    "s": "walls disappear",
+    "ok": true,
+    "mode": "live10",
+    "exp": 38
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "2-11",
+  "name": "Three Deep",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "water is harmless + I jump higher",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   },
+   {
+    "s": "water is harmless + I can double jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 38
+   },
+   {
+    "s": "water disappears + I jump higher",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "2-12",
+  "name": "Matter Exam",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "water freezes + I jump twice as high + I can walk through walls",
+    "ok": true,
+    "mode": "static10",
+    "exp": 3321
+   },
+   {
+    "s": "I can walk on water + I jump twice as high + walls disappear",
+    "ok": true,
+    "mode": "static10",
+    "exp": 3321
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "3-1",
+  "name": "Lava Lake",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   },
+   {
+    "s": "lava turns into stone",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   },
+   {
+    "s": "gravity reverses when I jump + spikes are harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 1825
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "3-2",
+  "name": "Fire Wall",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "fire is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "fire disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "I am fireproof",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "3-3",
+  "name": "Fire & Ice",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "fire freezes water + fire doesn't hurt me",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "I can walk on water + fire disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "3-4",
+  "name": "Burnt Offering",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "fire burns wood",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "I can walk through wood + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 38
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "3-5",
+  "name": "Frozen Vault",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "ice disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 29
+   },
+   {
+    "s": "ice is passable",
+    "ok": true,
+    "mode": "static10",
+    "exp": 29
+   },
+   {
+    "s": "I can walk through ice",
+    "ok": true,
+    "mode": "static10",
+    "exp": 29
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "3-6",
+  "name": "Firewalk",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "fire is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "fire disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "fire turns into stone",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "3-7",
+  "name": "Burning Bridge",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "fire burns wood",
+    "ok": true,
+    "mode": "live10",
+    "exp": 40
+   },
+   {
+    "s": "I can walk through wood",
+    "ok": true,
+    "mode": "live10",
+    "exp": 40
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "3-8",
+  "name": "Hot and Cold",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "water cools lava + water is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "lava is harmless + water is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 39
+   },
+   {
+    "s": "lava turns into stone + water disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "3-9",
+  "name": "Ash Garden",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "fire burns wood",
+    "ok": true,
+    "mode": "static10",
+    "exp": 159
+   },
+   {
+    "s": "lava is harmless + wood disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 43
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "3-10",
+  "name": "Fire Pit",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 21
+   },
+   {
+    "s": "lava disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 21
+   },
+   {
+    "s": "lava turns into water + water is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 21
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "3-11",
+  "name": "Frozen Stairs",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "water freezes",
+    "ok": true,
+    "mode": "static10",
+    "exp": 268
+   },
+   {
+    "s": "I can walk on water",
+    "ok": true,
+    "mode": "static10",
+    "exp": 268
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "3-12",
+  "name": "Volcano",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava turns into stone + fire is harmless + ice disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 33
+   },
+   {
+    "s": "lava is harmless + fire disappears + ice is passable",
+    "ok": true,
+    "mode": "static10",
+    "exp": 42
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-1",
+  "name": "Bounce House",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "the floor is bouncy",
+    "ok": true,
+    "mode": "static10",
+    "exp": 24300
+   },
+   {
+    "s": "I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 3319
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-2",
+  "name": "Spectrum",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "anything blue disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-3",
+  "name": "Everything",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "everything is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 50
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-4",
+  "name": "Painter",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "fire is blue + anything blue disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 46
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-5",
+  "name": "Water Spring",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "water is bouncy",
+    "ok": true,
+    "mode": "static10",
+    "exp": 8594
+   },
+   {
+    "s": "I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 9330
+   },
+   {
+    "s": "gravity reverses when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 1583
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-6",
+  "name": "The Shaft",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "gravity reverses when I jump + spikes are harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 679
+   },
+   {
+    "s": "lava is harmless + I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 1087
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-7",
+  "name": "Sky Lava",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "gravity reverses when I jump + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 173
+   },
+   {
+    "s": "the world is upside down + lava disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 19
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-8",
+  "name": "Wet Fire",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "water extinguishes fire + I can walk on water",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "fire is harmless + water freezes",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "fire freezes water + fire is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-9",
+  "name": "Molten Spring",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava is bouncy + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 1684
+   },
+   {
+    "s": "lava turns into stone + the floor is bouncy",
+    "ok": true,
+    "mode": "static10",
+    "exp": 131
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-10",
+  "name": "Prism",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava is blue + fire is blue + anything blue disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 38
+   },
+   {
+    "s": "everything is harmless + crystal is passable",
+    "ok": true,
+    "mode": "static10",
+    "exp": 38
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-11",
+  "name": "Bed of Nails",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "spikes are solid + spikes are harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 39
+   },
+   {
+    "s": "spikes turn into stone",
+    "ok": true,
+    "mode": "static10",
+    "exp": 39
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-12",
+  "name": "Observatory",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava turns into stone + fire is harmless + I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 122
+   },
+   {
+    "s": "lava turns into stone + fire disappears + I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 122
+   }
+  ],
+  "errs": []
+ }
+]

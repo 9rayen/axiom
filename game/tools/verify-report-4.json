@@ -1,0 +1,236 @@
+[
+ {
+  "id": "4-1",
+  "name": "Bounce House",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "the floor is bouncy",
+    "ok": true,
+    "mode": "static10",
+    "exp": 24300
+   },
+   {
+    "s": "I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 3319
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-2",
+  "name": "Spectrum",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "anything blue disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-3",
+  "name": "Everything",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "everything is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 50
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-4",
+  "name": "Painter",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "fire is blue + anything blue disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 46
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-5",
+  "name": "Water Spring",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "water is bouncy",
+    "ok": true,
+    "mode": "static10",
+    "exp": 8594
+   },
+   {
+    "s": "I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 9330
+   },
+   {
+    "s": "gravity reverses when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 1583
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-6",
+  "name": "The Shaft",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "gravity reverses when I jump + spikes are harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 679
+   },
+   {
+    "s": "lava is harmless + I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 1087
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-7",
+  "name": "Sky Lava",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "gravity reverses when I jump + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 173
+   },
+   {
+    "s": "the world is upside down + lava disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 19
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-8",
+  "name": "Wet Fire",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "water extinguishes fire + I can walk on water",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "fire is harmless + water freezes",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "fire freezes water + fire is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-9",
+  "name": "Molten Spring",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava is bouncy + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 1684
+   },
+   {
+    "s": "lava turns into stone + the floor is bouncy",
+    "ok": true,
+    "mode": "static10",
+    "exp": 131
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-10",
+  "name": "Prism",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava is blue + fire is blue + anything blue disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 38
+   },
+   {
+    "s": "everything is harmless + crystal is passable",
+    "ok": true,
+    "mode": "static10",
+    "exp": 38
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-11",
+  "name": "Bed of Nails",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "spikes are solid + spikes are harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 39
+   },
+   {
+    "s": "spikes turn into stone",
+    "ok": true,
+    "mode": "static10",
+    "exp": 39
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "4-12",
+  "name": "Observatory",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava turns into stone + fire is harmless + I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 122
+   },
+   {
+    "s": "lava turns into stone + fire disappears + I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 122
+   }
+  ],
+  "errs": []
+ }
+]

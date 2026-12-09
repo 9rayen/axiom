@@ -1,0 +1,194 @@
+[
+ {
+  "id": "8-1",
+  "name": "Last Light",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 9812
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "8-2",
+  "name": "Glass Cage",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I swap places with the crate when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 5
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "8-3",
+  "name": "Monochrome",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "anything blue disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 48
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "8-4",
+  "name": "Furnace",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava is harmless + fire burns wood",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   },
+   {
+    "s": "lava is harmless + I can walk through wood",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "8-5",
+  "name": "Rising Doubt",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava is solid + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 244
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "8-6",
+  "name": "Heavy Heart",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "gravity is weak",
+    "ok": true,
+    "mode": "static10",
+    "exp": 1434
+   },
+   {
+    "s": "I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 28104
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "8-7",
+  "name": "Inversion",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "the world is upside down",
+    "ok": true,
+    "mode": "live10",
+    "exp": 39
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "8-8",
+  "name": "Cold Front",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "water cools lava + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 39
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "8-9",
+  "name": "Counterfeit",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I swap places with the crate when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 5
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "8-10",
+  "name": "Overruled",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "gravity is weak",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "I jump higher",
+    "ok": true,
+    "mode": "static10",
+    "exp": 84
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "8-11",
+  "name": "Bedrock",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "the world is upside down + walls are passable",
+    "ok": true,
+    "mode": "live10",
+    "exp": 6041
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "8-12",
+  "name": "The Last Axiom",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava is solid + lava is harmless + fire is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 27694
+   },
+   {
+    "s": "lava is solid + lava is harmless + fire disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 27694
+   }
+  ],
+  "errs": []
+ }
+]

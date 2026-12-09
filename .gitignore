@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.expo/
+app/ios/
+app/android/
+.env
+*.ipa
+*.apk

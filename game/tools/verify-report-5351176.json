@@ -1,0 +1,62 @@
+[
+ {
+  "id": "5-3",
+  "name": "Ferry",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "drones are solid + drones are harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 2147
+   },
+   {
+    "s": "drones are bouncy + drones are harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 789
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "5-11",
+  "name": "Pressure",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I can double jump + time is slow",
+    "ok": true,
+    "mode": "static10",
+    "exp": 68
+   },
+   {
+    "s": "lava is solid + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 40
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "7-6",
+  "name": "Ferryman",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "drones are solid",
+    "ok": true,
+    "mode": "static10",
+    "exp": 2147
+   },
+   {
+    "s": "drones are bouncy",
+    "ok": true,
+    "mode": "static10",
+    "exp": 789
+   }
+  ],
+  "errs": []
+ }
+]

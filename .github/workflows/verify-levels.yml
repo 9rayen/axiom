@@ -1,0 +1,13 @@
+# Proves every level is impossible without laws and beatable with each listed solution.
+name: Verify levels
+on: [push, workflow_dispatch]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - working-directory: game
+        run: npm ci && npm run typecheck && npm run check-picker && npm run solve

@@ -1,0 +1,445 @@
+[
+ {
+  "id": "5-1",
+  "name": "Rising Tide",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "time is slow",
+    "ok": true,
+    "mode": "static10",
+    "exp": 38
+   },
+   {
+    "s": "lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 38
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "5-2",
+  "name": "Elevator",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava is solid + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 3141
+   },
+   {
+    "s": "lava is bouncy + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 3411
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "5-3",
+  "name": "Ferry",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "drones are solid + drones are harmless",
+    "ok": false,
+    "mode": "live10",
+    "exp": 60000
+   },
+   {
+    "s": "drones are bouncy + drones are harmless",
+    "ok": false,
+    "mode": "live10",
+    "exp": 60000
+   }
+  ],
+  "errs": [
+   "UNSOLVED: drones are solid + drones are harmless",
+   "UNSOLVED: drones are bouncy + drones are harmless"
+  ]
+ },
+ {
+  "id": "5-4",
+  "name": "High Water",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "gravity reverses when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   },
+   {
+    "s": "lava is solid + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 2141
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "5-5",
+  "name": "Undertow",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   },
+   {
+    "s": "time stops",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "5-6",
+  "name": "Tide Pool",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I can walk on water + time is slow",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   },
+   {
+    "s": "water freezes + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "5-7",
+  "name": "Clock Tower",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "time stops",
+    "ok": true,
+    "mode": "static10",
+    "exp": 3359
+   },
+   {
+    "s": "lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 3386
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "5-8",
+  "name": "Lift Shaft",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "drones are solid + drones are harmless",
+    "ok": false,
+    "mode": "live10",
+    "exp": 60000
+   }
+  ],
+  "errs": [
+   "UNSOLVED: drones are solid + drones are harmless"
+  ]
+ },
+ {
+  "id": "5-9",
+  "name": "Surf",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava is solid + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 1530
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "5-10",
+  "name": "Patrol Tunnel",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "drones are harmless + time stops",
+    "ok": true,
+    "mode": "static10",
+    "exp": 41
+   },
+   {
+    "s": "drones are harmless + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 41
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "5-11",
+  "name": "Pressure",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "time is slow",
+    "ok": true,
+    "mode": "static10",
+    "exp": 2717
+   },
+   {
+    "s": "lava is solid + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 178
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "5-12",
+  "name": "Midnight",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "water freezes + fire is harmless + time stops",
+    "ok": true,
+    "mode": "static10",
+    "exp": 39
+   },
+   {
+    "s": "lava is solid + lava is harmless + fire disappears",
+    "ok": true,
+    "mode": "static10",
+    "exp": 2986
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "6-1",
+  "name": "Ceiling Switch",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "crates float",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "gates are open",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "6-2",
+  "name": "Swap Box",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I swap places with the crate when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 7
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "6-3",
+  "name": "Crate Spring",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "crates are bouncy",
+    "ok": true,
+    "mode": "static10",
+    "exp": 14824
+   },
+   {
+    "s": "I jump twice as high",
+    "ok": true,
+    "mode": "static10",
+    "exp": 5529
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "6-4",
+  "name": "Far Shore",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I swap places with the crate when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 5
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "6-5",
+  "name": "Gatekeeper",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "spikes are harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 1048
+   },
+   {
+    "s": "gates are open + spikes are harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "6-6",
+  "name": "Lift",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "crates float",
+    "ok": true,
+    "mode": "live10",
+    "exp": 4534
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "6-7",
+  "name": "High Shelf",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I swap places with the crate when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 11
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "6-8",
+  "name": "Heavy Ceiling",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "the world is upside down",
+    "ok": true,
+    "mode": "live10",
+    "exp": 39
+   },
+   {
+    "s": "crates float + gravity reverses when I jump",
+    "ok": true,
+    "mode": "live10",
+    "exp": 24002
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "6-9",
+  "name": "Jammed",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I can walk through crates",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   },
+   {
+    "s": "crates are passable",
+    "ok": true,
+    "mode": "static10",
+    "exp": 35
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "6-10",
+  "name": "Trapdoor",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 42
+   },
+   {
+    "s": "lava turns into stone",
+    "ok": true,
+    "mode": "static10",
+    "exp": 42
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "6-11",
+  "name": "Swap Ladder",
+  "none": "proven",
+  "sols": [
+   {
+    "s": "I swap places with the crate when I jump",
+    "ok": true,
+    "mode": "static10",
+    "exp": 13
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "6-12",
+  "name": "Assembly Line",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "crates float + lava is harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   },
+   {
+    "s": "gates are open + lava turns into stone",
+    "ok": true,
+    "mode": "static10",
+    "exp": 37
+   }
+  ],
+  "errs": []
+ }
+]

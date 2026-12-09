@@ -1,0 +1,642 @@
+[
+ {
+  "id": "5-1",
+  "name": "Rising Tide",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 4,
+  "winners": [
+   "time is slow",
+   "time stops",
+   "lava is harmless",
+   "everything is harmless"
+  ],
+  "ms": 10670
+ },
+ {
+  "id": "5-2",
+  "name": "Elevator",
+  "slots": 3,
+  "intended": 2,
+  "probes": 35,
+  "singles": 0,
+  "winners": [],
+  "ms": 35482
+ },
+ {
+  "id": "5-3",
+  "name": "Ferry",
+  "slots": 3,
+  "intended": 2,
+  "probes": 31,
+  "singles": 4,
+  "winners": [
+   "I can walk on drones",
+   "drones are bouncy",
+   "everything is solid",
+   "everything is bouncy"
+  ],
+  "ms": 28596
+ },
+ {
+  "id": "5-4",
+  "name": "High Water",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 2,
+  "winners": [
+   "gravity reverses when I jump",
+   "the world is upside down"
+  ],
+  "ms": 24946
+ },
+ {
+  "id": "5-5",
+  "name": "Undertow",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 3,
+  "winners": [
+   "time stops",
+   "lava is harmless",
+   "everything is harmless"
+  ],
+  "ms": 24864
+ },
+ {
+  "id": "5-6",
+  "name": "Tide Pool",
+  "slots": 3,
+  "intended": 2,
+  "probes": 34,
+  "singles": 1,
+  "winners": [
+   "everything is harmless"
+  ],
+  "ms": 38006
+ },
+ {
+  "id": "5-7",
+  "name": "Clock Tower",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 4,
+  "winners": [
+   "time is slow",
+   "time stops",
+   "lava is harmless",
+   "everything is harmless"
+  ],
+  "ms": 15156
+ },
+ {
+  "id": "5-8",
+  "name": "Lift Shaft",
+  "slots": 3,
+  "intended": 2,
+  "probes": 31,
+  "singles": 3,
+  "winners": [
+   "I can walk on drones",
+   "drones are bouncy",
+   "everything is solid"
+  ],
+  "ms": 38914
+ },
+ {
+  "id": "5-9",
+  "name": "Surf",
+  "slots": 3,
+  "intended": 2,
+  "probes": 35,
+  "singles": 0,
+  "winners": [],
+  "ms": 37058
+ },
+ {
+  "id": "5-10",
+  "name": "Patrol Tunnel",
+  "slots": 3,
+  "intended": 2,
+  "probes": 31,
+  "singles": 1,
+  "winners": [
+   "everything is harmless"
+  ],
+  "ms": 4883
+ },
+ {
+  "id": "5-11",
+  "name": "Pressure",
+  "slots": 3,
+  "intended": 1,
+  "probes": 27,
+  "singles": 8,
+  "winners": [
+   "I move faster",
+   "gravity reverses when I jump",
+   "gravity is weak",
+   "the world is upside down",
+   "time is slow",
+   "time stops",
+   "lava is harmless",
+   "everything is harmless"
+  ],
+  "ms": 20234
+ },
+ {
+  "id": "5-12",
+  "name": "Midnight",
+  "slots": 3,
+  "intended": 3,
+  "probes": 42,
+  "singles": 1,
+  "winners": [
+   "everything is harmless"
+  ],
+  "ms": 50003
+ },
+ {
+  "id": "6-1",
+  "name": "Ceiling Switch",
+  "slots": 3,
+  "intended": 1,
+  "probes": 33,
+  "singles": 3,
+  "winners": [
+   "crates float",
+   "I can walk through gates",
+   "gates disappear"
+  ],
+  "ms": 22004
+ },
+ {
+  "id": "6-2",
+  "name": "Swap Box",
+  "slots": 3,
+  "intended": 1,
+  "probes": 25,
+  "singles": 1,
+  "winners": [
+   "I swap places with the crate when I jump"
+  ],
+  "ms": 15788
+ },
+ {
+  "id": "6-3",
+  "name": "Crate Spring",
+  "slots": 3,
+  "intended": 1,
+  "probes": 25,
+  "singles": 2,
+  "winners": [
+   "I jump twice as high",
+   "gravity reverses when I jump"
+  ],
+  "ms": 16394
+ },
+ {
+  "id": "6-4",
+  "name": "Far Shore",
+  "slots": 3,
+  "intended": 1,
+  "probes": 33,
+  "singles": 1,
+  "winners": [
+   "I swap places with the crate when I jump"
+  ],
+  "ms": 14209
+ },
+ {
+  "id": "6-5",
+  "name": "Gatekeeper",
+  "slots": 2,
+  "intended": 1,
+  "probes": 41,
+  "singles": 3,
+  "winners": [
+   "spikes are harmless",
+   "spikes disappear",
+   "everything is harmless"
+  ],
+  "ms": 25388
+ },
+ {
+  "id": "6-6",
+  "name": "Lift",
+  "slots": 3,
+  "intended": 1,
+  "probes": 33,
+  "singles": 1,
+  "winners": [
+   "gravity reverses when I jump"
+  ],
+  "ms": 21895
+ },
+ {
+  "id": "6-7",
+  "name": "High Shelf",
+  "slots": 3,
+  "intended": 1,
+  "probes": 33,
+  "singles": 1,
+  "winners": [
+   "I swap places with the crate when I jump"
+  ],
+  "ms": 21527
+ },
+ {
+  "id": "6-8",
+  "name": "Heavy Ceiling",
+  "slots": 3,
+  "intended": 1,
+  "probes": 33,
+  "singles": 0,
+  "winners": [],
+  "ms": 24115
+ },
+ {
+  "id": "6-9",
+  "name": "Jammed",
+  "slots": 3,
+  "intended": 1,
+  "probes": 25,
+  "singles": 2,
+  "winners": [
+   "I swap places with the crate when I jump",
+   "I can walk through crates"
+  ],
+  "ms": 7476
+ },
+ {
+  "id": "6-10",
+  "name": "Trapdoor",
+  "slots": 2,
+  "intended": 1,
+  "probes": 49,
+  "singles": 5,
+  "winners": [
+   "lava is harmless",
+   "lava disappears",
+   "lava freezes",
+   "lava turns into stone",
+   "everything is harmless"
+  ],
+  "ms": 18411
+ },
+ {
+  "id": "6-11",
+  "name": "Swap Ladder",
+  "slots": 3,
+  "intended": 1,
+  "probes": 33,
+  "singles": 3,
+  "winners": [
+   "I jump twice as high",
+   "I swap places with the crate when I jump",
+   "gravity is weak"
+  ],
+  "ms": 24192
+ },
+ {
+  "id": "6-12",
+  "name": "Assembly Line",
+  "slots": 3,
+  "intended": 2,
+  "probes": 41,
+  "singles": 0,
+  "winners": [],
+  "ms": 31606
+ },
+ {
+  "id": "7-1",
+  "name": "Contempt",
+  "slots": 2,
+  "intended": 1,
+  "probes": 27,
+  "singles": 4,
+  "winners": [
+   "I move faster",
+   "walls are harmless",
+   "walls freeze",
+   "everything is harmless"
+  ],
+  "ms": 26913
+ },
+ {
+  "id": "7-2",
+  "name": "Heavy Sentence",
+  "slots": 2,
+  "intended": 1,
+  "probes": 27,
+  "singles": 4,
+  "winners": [
+   "I jump twice as high",
+   "gravity is weak",
+   "walls are bouncy",
+   "everything is bouncy"
+  ],
+  "ms": 31511
+ },
+ {
+  "id": "7-3",
+  "name": "Withdrawn Bridge",
+  "slots": 2,
+  "intended": 1,
+  "probes": 43,
+  "singles": 5,
+  "winners": [
+   "lava is harmless",
+   "lava disappears",
+   "lava freezes",
+   "lava turns into stone",
+   "everything is harmless"
+  ],
+  "ms": 54721
+ },
+ {
+  "id": "7-4",
+  "name": "Gravity Court",
+  "slots": 1,
+  "intended": 1,
+  "probes": 27,
+  "singles": 1,
+  "winners": [
+   "gravity reverses when I jump"
+  ],
+  "ms": 32389
+ },
+ {
+  "id": "7-5",
+  "name": "Objection",
+  "slots": 1,
+  "intended": 1,
+  "probes": 34,
+  "singles": 9,
+  "winners": [
+   "I can walk on water",
+   "water is harmless",
+   "water is bouncy",
+   "water disappears",
+   "water freezes",
+   "water turns into stone",
+   "everything is solid",
+   "everything is harmless",
+   "everything is bouncy"
+  ],
+  "ms": 32206
+ },
+ {
+  "id": "7-6",
+  "name": "Ferryman",
+  "slots": 1,
+  "intended": 1,
+  "probes": 31,
+  "singles": 5,
+  "winners": [
+   "I move faster",
+   "I can walk on drones",
+   "drones are bouncy",
+   "everything is solid",
+   "everything is bouncy"
+  ],
+  "ms": 32598
+ },
+ {
+  "id": "7-7",
+  "name": "Sentence of Fire",
+  "slots": 2,
+  "intended": 1,
+  "probes": 51,
+  "singles": 3,
+  "winners": [
+   "fire freezes",
+   "fire turns into stone",
+   "everything is harmless"
+  ],
+  "ms": 69637
+ },
+ {
+  "id": "7-8",
+  "name": "Judge's Gate",
+  "slots": 1,
+  "intended": 1,
+  "probes": 41,
+  "singles": 3,
+  "winners": [
+   "I can walk through gates",
+   "gates disappear",
+   "everything is passable"
+  ],
+  "ms": 60408
+ },
+ {
+  "id": "7-9",
+  "name": "Appeal",
+  "slots": 1,
+  "intended": 1,
+  "probes": 19,
+  "singles": 4,
+  "winners": [
+   "I can walk on walls",
+   "walls are bouncy",
+   "everything is solid",
+   "everything is bouncy"
+  ],
+  "ms": 16502
+ },
+ {
+  "id": "7-10",
+  "name": "Kangaroo Court",
+  "slots": 1,
+  "intended": 1,
+  "probes": 27,
+  "singles": 6,
+  "winners": [
+   "walls freeze",
+   "spikes are harmless",
+   "spikes disappear",
+   "spikes freeze",
+   "spikes turn into stone",
+   "everything is harmless"
+  ],
+  "ms": 1514
+ },
+ {
+  "id": "7-11",
+  "name": "Cross-Examination",
+  "slots": 2,
+  "intended": 2,
+  "probes": 27,
+  "singles": 1,
+  "winners": [
+   "I jump twice as high"
+  ],
+  "ms": 35682
+ },
+ {
+  "id": "7-12",
+  "name": "Supreme Court",
+  "slots": 3,
+  "intended": 3,
+  "probes": 43,
+  "singles": 0,
+  "winners": [],
+  "ms": 59565
+ },
+ {
+  "id": "8-1",
+  "name": "Last Light",
+  "slots": 1,
+  "intended": 1,
+  "probes": 27,
+  "singles": 0,
+  "winners": [],
+  "ms": 15921
+ },
+ {
+  "id": "8-2",
+  "name": "Glass Cage",
+  "slots": 1,
+  "intended": 1,
+  "probes": 33,
+  "singles": 1,
+  "winners": [
+   "I swap places with the crate when I jump"
+  ],
+  "ms": 22510
+ },
+ {
+  "id": "8-3",
+  "name": "Monochrome",
+  "slots": 1,
+  "intended": 1,
+  "probes": 34,
+  "singles": 0,
+  "winners": [],
+  "ms": 15487
+ },
+ {
+  "id": "8-4",
+  "name": "Furnace",
+  "slots": 2,
+  "intended": 2,
+  "probes": 43,
+  "singles": 0,
+  "winners": [],
+  "ms": 27950
+ },
+ {
+  "id": "8-5",
+  "name": "Rising Doubt",
+  "slots": 2,
+  "intended": 2,
+  "probes": 35,
+  "singles": 2,
+  "winners": [
+   "gravity reverses when I jump",
+   "the world is upside down"
+  ],
+  "ms": 39956
+ },
+ {
+  "id": "8-6",
+  "name": "Heavy Heart",
+  "slots": 1,
+  "intended": 1,
+  "probes": 19,
+  "singles": 6,
+  "winners": [
+   "I jump twice as high",
+   "gravity reverses when I jump",
+   "gravity is weak",
+   "the world is upside down",
+   "walls are bouncy",
+   "everything is bouncy"
+  ],
+  "ms": 17003
+ },
+ {
+  "id": "8-7",
+  "name": "Inversion",
+  "slots": 1,
+  "intended": 1,
+  "probes": 41,
+  "singles": 0,
+  "winners": [],
+  "ms": 28357
+ },
+ {
+  "id": "8-8",
+  "name": "Cold Front",
+  "slots": 1,
+  "intended": 1,
+  "probes": 34,
+  "singles": 7,
+  "winners": [
+   "gravity reverses when I jump",
+   "lava is harmless",
+   "lava disappears",
+   "lava freezes",
+   "lava turns into stone",
+   "everything is harmless",
+   "everything is bouncy"
+  ],
+  "ms": 7280
+ },
+ {
+  "id": "8-9",
+  "name": "Counterfeit",
+  "slots": 1,
+  "intended": 1,
+  "probes": 33,
+  "singles": 1,
+  "winners": [
+   "I swap places with the crate when I jump"
+  ],
+  "ms": 22209
+ },
+ {
+  "id": "8-10",
+  "name": "Silence",
+  "slots": 1,
+  "intended": 1,
+  "probes": 27,
+  "singles": 6,
+  "winners": [
+   "walls freeze",
+   "spikes are harmless",
+   "spikes disappear",
+   "spikes freeze",
+   "spikes turn into stone",
+   "everything is harmless"
+  ],
+  "ms": 3317
+ },
+ {
+  "id": "8-11",
+  "name": "Bedrock",
+  "slots": 2,
+  "intended": 2,
+  "probes": 27,
+  "singles": 0,
+  "winners": [],
+  "ms": 18584
+ },
+ {
+  "id": "8-12",
+  "name": "The Last Axiom",
+  "slots": 3,
+  "intended": 3,
+  "probes": 35,
+  "singles": 1,
+  "winners": [
+   "gravity reverses when I jump"
+  ],
+  "ms": 44264
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "5-3",
+  "name": "Ferry",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "drones are solid + drones are harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 2147
+   },
+   {
+    "s": "drones are bouncy + drones are harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 789
+   }
+  ],
+  "errs": []
+ },
+ {
+  "id": "5-8",
+  "name": "Lift Shaft",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "drones are solid + drones are harmless",
+    "ok": false,
+    "mode": "live10",
+    "exp": 60000
+   }
+  ],
+  "errs": [
+   "UNSOLVED: drones are solid + drones are harmless"
+  ]
+ }
+]

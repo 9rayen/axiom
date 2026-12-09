@@ -1,0 +1,2 @@
+[functions.compile-law]
+verify_jwt = false

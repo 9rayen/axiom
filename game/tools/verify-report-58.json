@@ -1,0 +1,16 @@
+[
+ {
+  "id": "5-8",
+  "name": "Lift Shaft",
+  "none": "cap",
+  "sols": [
+   {
+    "s": "drones are solid + drones are harmless",
+    "ok": true,
+    "mode": "static10",
+    "exp": 4852
+   }
+  ],
+  "errs": []
+ }
+]

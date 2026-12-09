@@ -1,0 +1,41 @@
+# Builds an unsigned AXIOM.ipa you can sideload with Sideloadly (it signs with your Apple ID).
+name: iOS unsigned IPA
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_COMPILE_URL: ${{ secrets.EXPO_PUBLIC_COMPILE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_DEV_UNLOCK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build the game bundle
+        working-directory: game
+        run: npm ci && npm run build
+      - name: Install app dependencies
+        working-directory: app
+        run: npm ci
+      - name: Generate the iOS project
+        working-directory: app
+        run: npx expo prebuild --platform ios --clean
+      - name: Build (no code signing)
+        working-directory: app/ios
+        run: |
+          WS=$(ls -d *.xcworkspace | head -1); SCHEME="${WS%.xcworkspace}"
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | xcpretty || exit ${PIPESTATUS[0]}
+      - name: Package IPA
+        working-directory: app/ios
+        run: |
+          APP=$(ls -d build/Build/Products/Release-iphoneos/*.app | head -1)
+          mkdir -p Payload && cp -R "$APP" Payload/ && zip -qry ../../AXIOM-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: AXIOM-ipa, path: AXIOM-unsigned.ipa }
