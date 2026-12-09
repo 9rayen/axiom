@@ -2,11 +2,15 @@
 name: iOS unsigned IPA
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS runner image
+        default: macos-15
   push:
     tags: ['v*']
 jobs:
   ipa:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 60
     env:
       EXPO_PUBLIC_COMPILE_URL: ${{ secrets.EXPO_PUBLIC_COMPILE_URL }}
