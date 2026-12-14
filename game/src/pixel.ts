@@ -109,6 +109,40 @@ const PLAYER = [ // 12 x 15, legend: w white, s shade, v visor, b boot, o outlin
 ];
 const RUN2 = ['..owwwwwwo..', '.owso..owso.', '.obbo...obbo', '.oooo...oooo'];
 const PCOL: Record<string, string> = { o: '#1a1424', w: '#f4f1ea', s: '#c3c8d4', v: '#ff6b4a', b: '#59607a' };
+export const style = { suit:0, still:false };
+const inks=['#ff805f','#62f6ea','#ffcc55','#db90ff','#89f782'];
+const glow=['#74caff','#74ffed','#ff824a','#c3a3ff','#ffc761','#89f782','#ff5b78','#f6cbff'];
+function atmosphere(c:C2,sim:Sim,t:number,w:number) {
+  c.save();
+  const color=glow[w-1], p=sim.p;
+  const x=(p.x+.35)*PX, y=(p.y+.45)*PX;
+  const light=c.createRadialGradient(x,y,0,x,y,90);
+  light.addColorStop(0,color+'42');light.addColorStop(1,color+'00');
+  c.fillStyle=light;c.fillRect(0,0,BW,BH);
+  for(let i=0;i<52;i++){
+    const depth=1+i%3;
+    const dx=Math.floor((i*97+BW-p.x*depth*.8+Math.sin(i+t)*4)%BW);
+    const dy=Math.floor(((i*47+t*(w===3?-1:p.gdir)*depth*5)%BH+BH)%BH);
+    c.globalAlpha=.31+.24*Math.sin(t*2+i);
+    r(c,color,dx,dy,depth===3?2:1,1);
+  }
+  c.globalAlpha=1;
+  if(sim.level.index===13){
+    c.translate(192,48+Math.round(3*Math.sin(t*2)));
+    const pulse=10+Math.sin(3*t)*3;
+    c.strokeStyle=color;c.globalAlpha=.55;
+    for(let i=0;i<8;i++){
+      c.rotate(Math.PI/4);
+      c.strokeRect(-2,21,4,pulse+w);
+    }
+    c.globalAlpha=1;c.rotate(t*.22);
+    c.strokeRect(-19,-19,38,38);c.rotate(-t*.22);
+    r(c,'#090c20',-16,-10,32,20);r(c,color,-13,-6,26,12);
+    r(c,'#11152e',Math.round((x-192)/30)-3,-6,6,12);
+    r(c,'white',-4,-4,3,3);
+  }
+  c.restore();
+}
 function drawPlayer(c: C2, px: number, py: number, face: number, flip: boolean, frame: 'idle' | 'run' | 'air', t: number) {
   const rows = frame === 'run' && Math.floor(t * 10) % 2 ? [...PLAYER.slice(0, 11), ...RUN2] : PLAYER;
   const bob = frame === 'idle' && Math.floor(t * 2) % 2 ? 1 : 0;
@@ -116,7 +150,8 @@ function drawPlayer(c: C2, px: number, py: number, face: number, flip: boolean, 
     const ch = rows[y][x]; if (ch === '.') continue;
     const sx = face > 0 ? x : 11 - x, sy = flip ? rows.length - 1 - y : y;
     if (frame === 'air' && y >= 12 && !flip) continue;
-    r(c, PCOL[ch], px + sx, py + sy + (y < 7 ? bob : 0));
+    const paint=ch==='v'?(t%4.1<.12&&y===3?PCOL.w:inks[style.suit]):ch==='w'&&style.suit&&y>6?inks[style.suit]:PCOL[ch];
+    r(c, paint, px + sx, py + sy + (y < 7 ? bob : 0));
   }
   if (frame === 'air') { const fy = flip ? 0 : 12; r(c, PCOL.o, px + 2, py + fy, 8, 1); r(c, PCOL.b, px + 3, py + fy + (flip ? 1 : 0), 6, 1); }
 }
@@ -164,18 +199,33 @@ export function stepFX(fx: FX, dt: number) {
 /* ---------- the world ---------- */
 const [buf, bx] = canvas(BW, BH);
 export function renderWorld(sim: Sim, fx: FX, t: number, world: number, hideDead = true): HTMLCanvasElement {
+  if(style.still)t=0;
   bx.drawImage(background(world), 0, 0);
+  atmosphere(bx,sim,t,world);
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const k = sim.grid[y][x]; if (k) tile(bx, sim, k, x, y, t); }
   if (sim.floodY < ROWS) flood(bx, sim, t);
   for (const c of sim.crates) if (c.alive) crate(bx, sim, Math.round(c.x * PX), Math.round(c.y * PX));
   for (const d of sim.drones) drone(bx, sim, Math.round(d.x * PX), Math.round(d.y * PX), t, d.d);
   if (!(hideDead && sim.status === 'dead')) {
     const p = sim.p, moving = Math.abs(p.vx) > 0.5;
+    if(moving&&!style.still){
+      for(let i=1;i<=5;i++){
+        bx.globalAlpha=.65-i*.1;
+        r(bx,inks[style.suit],Math.floor((p.x+.35)*PX-i*3*p.face),Math.floor(p.y*PX+7+Math.sin(i+t*15)*2),3,2);
+      }
+      bx.globalAlpha=1;
+    }
+    if(p.ground)r(bx,'#0006',Math.round(p.x*PX)-2,Math.round((p.y+(p.gdir>0?p.h:0))*PX)-1,15,2);
     drawPlayer(bx, Math.round(p.x * PX + (p.w * PX - 12) / 2), Math.round(p.y * PX + p.h * PX - 15), p.face, p.gdir < 0, !p.ground ? 'air' : moving ? 'run' : 'idle', t);
   }
   for (const q of fx.parts) { bx.globalAlpha = Math.max(0, Math.min(1, q.l * 2)); r(bx, q.c, Math.round(q.x * PX), Math.round(q.y * PX), 2, 2); }
   bx.globalAlpha = 1;
-  if (fx.ripple > 0) { // a ring of light expands from where the law was enacted
+  if (fx.ripple > 0 && !style.still) {
+    bx.fillStyle='rgba(5,10,30,'+fx.ripple*.38+')';bx.fillRect(0,0,BW,BH);
+    bx.save();bx.globalCompositeOperation='lighter';
+    const wave=(1-fx.ripple)*420;
+    bx.strokeStyle=inks[style.suit];bx.globalAlpha=.36*fx.ripple;bx.lineWidth=11;
+    bx.beginPath();bx.arc(fx.rx*PX,fx.ry*PX,wave,0,Math.PI*2);bx.stroke();bx.restore(); // a ring of light expands from where the law was enacted
     const rad = (1 - fx.ripple) * 420; bx.globalAlpha = fx.ripple * 0.7;
     for (let a = 0; a < 6.28; a += 0.02) r(bx, '#ff6b4a', Math.round(fx.rx * PX + Math.cos(a) * rad), Math.round(fx.ry * PX + Math.sin(a) * rad), 2, 2);
     bx.globalAlpha = 1;

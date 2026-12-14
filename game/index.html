@@ -167,25 +167,29 @@ body.big{--pb:82px}
 .unlock li{margin:4px 0}
 #rotate{position:fixed;inset:0;z-index:99;background:var(--night);display:none;place-items:center;text-align:center;padding:24px;font:700 18px var(--disp)}
 @media (orientation:portrait) and (max-width:700px){body.touch #rotate{display:grid}}
-</style>
+</style><link rel="stylesheet" href="/src/edition.css">
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 
 <section class="screen" id="s-title">
   <div>
-    <h1 class="logo">AXIOM<i>.</i></h1>
+    <div class="edition">◆ &nbsp; THE LAST LAW &nbsp; ◆</div><h1 class="logo">AXIOM<i>.</i></h1>
     <p class="tag">Physics is a draft. Rewrite it.</p>
     <p class="meta" id="tMeta"></p>
   </div>
   <div class="menu">
     <button class="b go" id="tPlay">Play</button>
     <button class="b" id="tDaily">Daily Axiom</button>
-    <button class="b" id="tCodex">Codex</button>
+    <button class="b" id="tLab">Workshop</button><button class="b" id="tClub">Arcade</button><button class="b" id="tCodex">Codex</button>
     <button class="b" id="tSettings">Settings</button>
   </div>
 </section>
 
+<section class="screen" id="s-extra">
+  <div class="top"><button class="b back" id="exitExtra" aria-label="Back"><span class="arrow l"></span></button><h2 id="extraTitle"></h2></div>
+  <div id="extra"></div>
+</section>
 <section class="screen" id="s-worlds">
   <div class="top"><button class="b back" data-back="title" aria-label="Back"><span class="arrow l"></span></button><h2>Worlds</h2><span class="disp" id="wStars" style="margin-left:auto;font-size:14px"></span></div>
   <div class="strip" id="wGrid"></div>
@@ -193,7 +197,7 @@ body.big{--pb:82px}
 
 <section class="screen" id="s-levels">
   <div class="top"><button class="b back" data-back="worlds" aria-label="Back"><span class="arrow l"></span></button><div><h2 id="lName"></h2><div class="mut" id="lIdea" style="font-size:15px"></div></div></div>
-  <div class="lgrid" id="lGrid"></div>
+  <div class="lgrid" id="lGrid"></div><div id="chapter"></div>
 </section>
 
 <section class="screen" id="s-game">
@@ -204,7 +208,7 @@ body.big{--pb:82px}
     <div id="slotsHud" aria-label="Law slots"></div>
     <button class="b go" id="btnLaw">New law</button>
   </div>
-  <div id="decree" hidden></div>
+  <div id="match" hidden></div><div id="decree" hidden></div>
   <div id="pick" hidden>Tap something in the world</div>
   <div id="banner"><b></b><span></span></div>
   <div id="toast"></div>
@@ -222,7 +226,7 @@ body.big{--pb:82px}
         <div class="chips" id="cDoes"></div>
         <div class="lab" id="lMore" hidden></div>
         <div class="chips" id="cMore" hidden></div>
-        <div class="say"><div><div class="sentence empty" id="sent">Pick something, then pick what it does.</div><div class="dec" id="dec"></div></div><button class="stampb" id="enact" disabled>Enact</button></div>
+        <div class="say"><canvas id="preview" width="144" height="84" hidden aria-label="Affected tiles"></canvas><div><div class="sentence empty" id="sent">Pick something, then pick what it does.</div><div class="dec" id="dec"></div></div><button class="stampb" id="enact" disabled>Enact</button></div>
         <div class="write" id="write" hidden>
           <input id="lawIn" maxlength="140" placeholder="Or write your own law..." aria-label="Write a law" enterkeyhint="done" autocapitalize="off" spellcheck="false">
           <button class="b" id="mic" aria-label="Speak a law">Mic</button>
@@ -268,7 +272,7 @@ body.big{--pb:82px}
 <section class="screen" id="s-settings">
   <div class="top"><button class="b back" data-back="title" aria-label="Back"><span class="arrow l"></span></button><h2>Settings</h2></div>
   <div class="list" id="setList"></div>
-  <p class="mut" style="max-width:70ch;font-size:15px;margin-top:16px;text-shadow:2px 2px 0 var(--edge)">Laws you build with the picker never leave your device. A sentence you write yourself that the game cannot read offline is sent, without your name or any account, to the AXIOM law compiler. Nothing else leaves your device.</p>
+  <p class="mut" style="max-width:70ch;font-size:15px;margin-top:16px;text-shadow:2px 2px 0 var(--edge)">Laws you build with the picker never leave your device. A sentence you write yourself that the game cannot read offline is sent, without your name or any account, to the AXIOM law compiler. Online features are optional. Arcade explains what is shared before you connect.</p>
   <p class="mut" style="font-size:14px" id="setVer"></p>
 </section>
 
@@ -276,9 +280,9 @@ body.big{--pb:82px}
   <div class="top"><button class="b back" data-back="worlds" aria-label="Back"><span class="arrow l"></span></button></div>
   <div class="unlock px">
     <h2>The Full Constitution</h2>
-    <p class="mut" style="margin-top:0">World 1 is free. One purchase opens the rest of the universe.</p>
+    <p class="mut" style="margin-top:0">Worlds 1 and 2 are free. One purchase opens the rest of the universe.</p>
     <ul>
-      <li>7 more worlds and 84 more levels</li>
+      <li>6 more worlds and 72 more levels</li>
       <li>Crates, gates, rising lava, and the Judge who writes laws against you</li>
       <li>Every future world added to the game</li>
       <li>No ads. No law slots for sale. Ever.</li>

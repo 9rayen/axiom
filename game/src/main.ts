@@ -2,6 +2,9 @@ import '@fontsource/pixelify-sans/latin-400.css';
 import '@fontsource/pixelify-sans/latin-600.css';
 import '@fontsource/pixelify-sans/latin-700.css';
 import { Sim, Level, Rule, ruleKey, ruleCode, ruleCost, decree, DT, Color } from './engine/core';
+import { style } from './pixel';
+import { arena, bosses, dailyLevel, earned, finalWords, story, trial, encode } from './modes';
+import { workshop, button, block, draft, prove } from './workshop';
 import { ALL_LEVELS, WORLDS } from './levels';
 import { renderWorld, present, background, newFX, stepFX, burst, iconURL, BW, BH, PX } from './pixel';
 import { subjects, verbs, build, nearOptions, PAINTS, subjectAt, Subject, Verb } from './picker';
@@ -29,7 +32,7 @@ const DEMO: Level = {
 let demo = new Sim(DEMO), demoFx = newFX(), bgWorld = 1, bgRaf = 0, bgT = 0, bgLast = 0, demoDir = 1;
 function bgSize() { bgc.width = Math.round(innerWidth * dpr()); bgc.height = Math.round(innerHeight * dpr()); }
 function bgFrame(now: number) {
-  const dt = Math.min(0.05, (now - bgLast) / 1000); bgLast = now; bgT += dt;
+  const dt = save.settings.reduced?0:Math.min(0.05, (now - bgLast) / 1000); bgLast = now; bgT += dt;
   for (let i = 0; i < Math.round(dt / DT); i++) {
     const p = demo.p;
     if (p.x > 20) demoDir = -1; if (p.x < 2) demoDir = 1;
@@ -49,8 +52,12 @@ function bgFrame(now: number) {
 function startBg() { cancelAnimationFrame(bgRaf); bgSize(); bgLast = performance.now(); bgRaf = requestAnimationFrame(bgFrame); }
 
 /* ================= navigation ================= */
-let current = '';
+let current = '', winTimer=0, introTimer=0, attemptDeaths=0, castUntil=0, revision=0, dayKey='', peak=0;
+let flipped=false;
 function show(name: string) {
+  style.still=save.settings.reduced; style.suit=save.suit;
+  if(name!=='game') { clearTimeout(winTimer);clearTimeout(introTimer); }
+  if(name!=='extra') $('extra').replaceChildren();
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + name));
   current = name;
   if (name === 'game') { cancelAnimationFrame(bgRaf); bgc.style.display = 'none'; }
@@ -109,11 +116,15 @@ function renderWorlds() {
 function renderLevels(n: number) {
   const w = WORLDS[n - 1]; bgWorld = n;
   $('lName').textContent = `World ${n}: ${w.name}`; $('lIdea').textContent = w.place + ' · ' + w.idea;
+  const chapter=$('chapter');chapter.replaceChildren();
+  block(chapter,story[n-1]);
+  const challenge=button(chapter,(save.medals['boss-'+n]?'◆ ':'')+bosses[n-1],()=>startLevel(arena(n)),'gold');
+  if(solvedIn(n)<8){challenge.disabled=true;challenge.textContent+=' · '+solvedIn(n)+'/8'}
   const g = $('lGrid'); g.innerHTML = '';
   for (const l of w.levels) {
     const open = levelUnlocked(l.id), s = save.best[l.id] || 0;
     const c = el('button', 'b lv' + (s ? ' done' : '') + (open ? '' : ' locked'));
-    c.append(el('span', 'n', String(l.index)), el('span', 'nm', open ? l.name : 'locked'), stars(s));
+    c.append(el('span', 'n', String(l.index)), el('span', 'nm', open ? (save.medals[l.id]?'◆ ':'')+l.name : 'locked'), stars(s));
     c.onclick = () => { sfx('click'); if (open) startLevel(l); else toastMsg('Solve an earlier level first.'); };
     g.append(c);
   }
@@ -127,8 +138,12 @@ const keys = { L: false, R: false, J: false };
 
 function layout() {
   const vw = innerWidth, vh = innerHeight, pb = save.settings.bigControls ? 82 : 64;
-  const padL = isTouch ? pb * 2 + 40 : 10, padR = isTouch ? pb + 30 : 10;
-  const availW = vw - padL - padR, availH = vh - 12, d = dpr();
+  const flip=save.settings.leftHanded;
+  document.body.classList.toggle('southpaw',flip);document.body.classList.toggle('highpad',save.settings.highPad);
+  const safe=getComputedStyle(document.documentElement);
+  const padL = (isTouch ? flip?pb+30:pb*2+40 : 10)+(parseFloat(safe.getPropertyValue('--sl'))||0);
+  const padR = (isTouch ? flip?pb*2+40:pb+30 : 10)+(parseFloat(safe.getPropertyValue('--sr'))||0);
+  const availW = Math.max(120,vw - padL - padR), availH = vh - 12, d = dpr();
   let k = Math.floor(Math.min(availW * d / BW, availH * d / BH));   // whole-pixel scale keeps the art crisp
   let wDev = BW * k, hDev = BH * k;
   if (k < 1) { const f = Math.min(availW * d / BW, availH * d / BH); wDev = Math.round(BW * f); hDev = Math.round(BH * f); }
@@ -138,12 +153,20 @@ function layout() {
 }
 
 function startLevel(l: Level, isDaily = false) {
+  clearTimeout(winTimer);clearTimeout(introTimer);revision++;castUntil=0;
+  attemptDeaths=peak=0;flipped=false;dayKey=isDaily?l.id.slice(6):'';
+  keys.L=keys.R=keys.J=false;selS=null;selV=null;writing=false;
+  ($('lawIn') as HTMLInputElement).value='';$('toast').classList.remove('on');
   lvl = l; daily = isDaily; sim = new Sim(l); laws = []; fx = newFX(); playMs = 0; paused = false; busy = false; picking = false;
   ['builder', 'pause', 'result'].forEach(id => ($(id).hidden = true)); $('pick').hidden = true;
-  show('game'); layout(); hud();
+  $('match').hidden=true;show('game'); layout(); hud();
   banner(isDaily ? 'DAILY AXIOM' : `${l.id} ${l.name.toUpperCase()}`, l.text, 3.2);
   startMusic(l.world); setLayers(0);
-  if (l.id === '1-1' && !save.onboarded) setTimeout(() => toastMsg('The wall is too high. Tap NEW LAW.', 5000), 3400);
+  introTimer=window.setTimeout(()=>{
+    if(paused||sim.status!=='play'||laws.length)return;
+    if(l.id==='1-1'&&!save.onboarded)toastMsg('Tap your character → Jump higher → Enact',4500);
+    else if(l.index>0&&l.index<=12)toastMsg('◆ '+trial(l));
+  },3300);
   startLoop();
 }
 function startLoop() { cancelAnimationFrame(raf); last = performance.now(); acc = 0; raf = requestAnimationFrame(frame); }
@@ -151,15 +174,17 @@ function stopLoop() { cancelAnimationFrame(raf); }
 function frame(now: number) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
   if (!paused) {
-    acc += dt; playMs += dt * 1000;
+    acc += dt*(now<castUntil?.22:1); playMs += dt * 1000;
     while (acc >= DT) {
       acc -= DT;
-      if (sim.status === 'play') { sim.step({ left: keys.L, right: keys.R, jump: keys.J }); handleEvents(); }
+      if (sim.status === 'play') { sim.step({ left: keys.L, right: keys.R, jump: keys.J }); handleEvents();
+        if(lvl.index===13 && sim.status==='play' && sim.rt>=14){sim.die('reset');handleEvents()} }
       if (sim.status === 'dead') { deadTimer -= DT; if (deadTimer <= 0) { sim.reset(); hud(); } }
       if (sim.status === 'won') break;
     }
     stepFX(fx, dt);
   }
+  if(lvl.index===13){$('match').hidden=false;$('match').textContent=bosses[lvl.world-1]+' · '+Math.max(0,14-sim.rt).toFixed(1)+'s'}
   present(ctx, renderWorld(sim, fx, clock, lvl.world), fx.shake, save.settings.reduced);
   decreeBar(); $('grav').textContent = sim.p.gdir < 0 ? 'GRAVITY: UP' : sim.phys.flip !== 'none' ? 'GRAVITY: DOWN' : '';
   raf = requestAnimationFrame(frame);
@@ -175,14 +200,14 @@ function handleEvents() {
   for (const e of sim.events) {
     switch (e) {
       case 'jump': sfx('jump'); break;
-      case 'land': sfx('land'); break;
+      case 'land': if(!save.settings.reduced)burst(fx,p.x+.35,p.y+p.h,'#a1b3c9',4);sfx('land'); break;
       case 'bounce': sfx('bounce'); if (save.settings.haptics) haptic('light'); break;
       case 'flip': sfx('flip'); burst(fx, p.x + p.w / 2, p.y + p.h / 2, '#9fe7ff', 12); break;
       case 'swap': sfx('swap'); burst(fx, p.x + p.w / 2, p.y + p.h / 2, '#c98a52', 14); break;
       case 'push': if (clock - lastPush > 0.15) { sfx('push'); lastPush = clock; } break;
       case 'gate_open': case 'gate_close': sfx(e); break;
       case 'decree': { const d = (lvl.decrees || [])[sim.dec - 1]; sfx('decree'); fx.shake = 0.5; banner('THE JUDGE DECREES', d ? '"' + d.text + '"' : '', 2.4, true); if (save.settings.haptics) haptic('heavy'); break; }
-      case 'die': deadTimer = 0.75; save.stats.deaths++; sfx('die'); fx.shake = 0.6; burst(fx, p.x + p.w / 2, p.y + p.h / 2, '#ff6b4a', 28); if (save.settings.haptics) haptic('error'); toastMsg(DEATH[sim.cause] || 'You died.'); break;
+      case 'die': attemptDeaths++; deadTimer = 0.75; save.stats.deaths++; sfx('die'); fx.shake = 0.6; burst(fx, p.x + p.w / 2, p.y + p.h / 2, '#ff6b4a', 28); if (save.settings.haptics) haptic('error'); toastMsg(attemptDeaths%5===0?'Judge: Shall I lower the ceiling too?':sim.cause==='reset'?'Time reset. Your laws remain.':DEATH[sim.cause] || 'Try again.'); break;
       case 'win': win(); break;
     }
   }
@@ -210,9 +235,13 @@ function banner(title: string, sub: string, secs = 1.8, judge = false) {
 
 /* ================= laws ================= */
 function enactRule(text: string, rule: Rule, dec: string, src: string): boolean {
+  if(lvl.id==='lab'&&draft.ban&&rule.type==='gravity_flip'){msg('This design locks gravity flips.',true);return false}
   if (used() + ruleCost(rule) > slots()) { msg(ruleCost(rule) > 1 ? 'Laws about everything take two slots. There is not enough room.' : `All ${slots()} slot${slots() > 1 ? 's are' : ' is'} full. Repeal a law first.`, true); sfx('error'); return false; }
   if (laws.some(l => ruleKey(l.rule) === ruleKey(rule))) { msg('That law is already in force.', true); return false; }
   laws.push({ text, rule, decree: dec, src }); save.stats.laws++; persist();
+  if(rule.type==='gravity_flip'&&rule.trigger!=='none')flipped=true;
+  peak=Math.max(peak,used());
+  if(!save.settings.reduced){castUntil=performance.now()+460;burst(fx,sim.p.x+.35,sim.p.y+.45,'#74fff1',28)}
   sim.setLaws(laws.map(l => l.rule)); handleEvents();
   fx.ripple = 1; fx.rx = sim.p.x + 0.35; fx.ry = sim.p.y + 0.45;
   banner('LAW ' + ROMAN[laws.length - 1] + ' ENACTED', dec, 2);
@@ -228,20 +257,24 @@ function msg(t: string, err = false) { const s = $('msg'); s.textContent = t; s.
 /* ================= the law builder ================= */
 let selS: Subject | null = null, selV: Verb | null = null, selNear = '', selColor: Color | null = null, writing = false;
 function openBuilder(subjectId?: string) {
+  if(sim.status!=='play'||current!=='game'||!$('pause').hidden||!$('result').hidden)return;
+  revision++;writing=false;$('banner').classList.remove('on');$('toast').classList.remove('on');
   paused = true; keys.L = keys.R = keys.J = false; picking = false; $('pick').hidden = true;
   $('billNo').textContent = `Law ${ROMAN[Math.min(laws.length, 2)]} of ${slots()}`;
   if (subjectId) { selS = subjects(sim).find(s => s.id === subjectId) || null; selV = null; selNear = ''; selColor = null; }
   msg(used() >= slots() ? 'All slots are full. Repeal a law to make room.' : '');
   renderBuilder(); $('builder').hidden = false;
 }
-function closeBuilder() { $('builder').hidden = true; ($('lawIn') as HTMLInputElement).blur(); paused = false; last = performance.now(); if (micOn) stopMic(); }
+function closeBuilder() { revision++;picking=false;$('pick').hidden=true; $('builder').hidden = true; ($('lawIn') as HTMLInputElement).blur(); paused = false; last = performance.now(); if (micOn) stopMic(); }
 function chip(label: string, icon: string | null, sel: boolean, onClick: () => void, cls = '') {
   const b = el('button', 'chip' + (sel ? ' sel' : '') + (cls ? ' ' + cls : ''));
   if (icon) { const i = new Image(); i.src = iconURL(icon); i.alt = ''; b.append(i); }
   b.append(el('span', '', label)); b.onclick = () => { sfx('click'); onClick(); }; return b;
 }
 function renderBuilder() {
-  const what = $('cWhat'); what.innerHTML = '';
+  const what = $('cWhat');
+  for(const id of ['cWhat','cDoes','cMore','lDoes','lMore'])$(id).style.display=writing?'none':'';
+  (what.previousElementSibling as HTMLElement).hidden=writing; what.innerHTML = '';
   what.append(chip('Point at it', null, false, () => { $('builder').hidden = true; picking = true; $('pick').hidden = false; }, 'pt'));
   for (const s of subjects(sim)) what.append(chip(s.label, s.icon, selS?.id === s.id, () => { selS = s; selV = null; selNear = ''; selColor = null; renderBuilder(); }));
   const does = $('cDoes'); does.innerHTML = '';
@@ -252,11 +285,26 @@ function renderBuilder() {
   more.hidden = !need; lm.hidden = !need;
   if (selS && selV?.needs === 'near') { lm.textContent = 'WHERE'; for (const o of nearOptions(selS, sim)) more.append(chip(o.label, o.id || null, selNear === o.id, () => { selNear = o.id; renderBuilder(); })); }
   if (selS && selV?.needs === 'color') { lm.textContent = 'WHICH COLOUR'; for (const c of PAINTS) more.append(chip(c, 'color:' + c, selColor === c, () => { selColor = c; renderBuilder(); })); }
-  const built = selS && selV ? build(selS, selV, { near: selNear, color: selColor || undefined }) : null;
+  const built = !writing && selS && selV ? build(selS, selV, { near: selNear, color: selColor || undefined }) : null;
+  const preview=$('preview') as HTMLCanvasElement;
+  preview.hidden=!built;
+  if(built){
+    const c=preview.getContext('2d')!,target=selS?.target;
+    c.fillStyle='#101c33';c.fillRect(0,0,144,84);
+    sim.grid.forEach((row,y)=>row.forEach((k,x)=>{
+      if(!k)return;
+      c.fillStyle=k==='goal'?'#ffc84d':target==='all'||target===k||target===sim.props[k].color||selS?.kind==='world'?'#64f1cd':'#4a5873';
+      c.fillRect(x*6,y*6,5,5);
+    }));
+    for(const [kind,objects] of [['crate',sim.crates],['drone',sim.drones]] as const)
+      for(const o of objects){c.fillStyle=target===kind||target==='all'?'#64f1cd':'#c38556';c.fillRect(o.x*6,o.y*6,5,5)}
+    c.fillStyle=selS?.kind==='me'?'#64f1cd':'#fff';c.fillRect(sim.p.x*6,sim.p.y*6,5,6);
+  }
   const sent = $('sent'), dec = $('dec');
-  if (built) { sent.textContent = built.text.charAt(0).toUpperCase() + built.text.slice(1) + '.'; sent.classList.remove('empty'); dec.textContent = decree(built.rule); }
+  if (built) { sent.textContent = built.text.charAt(0).toUpperCase() + built.text.slice(1) + '.'; sent.classList.remove('empty'); dec.textContent = decree(built.rule)+' · '+ruleCost(built.rule)+' slot(s)'; }
   else { sent.textContent = selS ? (selV?.needs === 'color' ? 'Pick a colour.' : 'Now pick what it does.') : 'Pick something, then pick what it does.'; sent.classList.add('empty'); dec.textContent = ''; }
-  ($('enact') as HTMLButtonElement).disabled = !(built || (writing && ($('lawIn') as HTMLInputElement).value.trim())) || used() >= slots();
+  if(writing)sent.textContent='Write or speak one law.';
+  ($('enact') as HTMLButtonElement).disabled = writing ? !($('lawIn') as HTMLInputElement).value.trim() || used()>=slots() : !built||used()+ruleCost(built.rule)>slots();
   $('write').hidden = !writing; $('toggleWrite').textContent = writing ? 'Use the picker' : 'Write my own';
   if (!speech.available) $('mic').hidden = true;
   renderSlots(); renderHints($('bHints')); ($('bHint') as HTMLButtonElement).hidden = daily || (save.hints[lvl.id] || 0) >= lvl.hints.length;
@@ -286,7 +334,9 @@ $('enact').onclick = async () => {
   const typed = ($('lawIn') as HTMLInputElement).value.trim();
   if (writing && typed) {
     if (busy) return; busy = true; msg('Reading your law...');
+    const ticket=revision;
     let res; try { res = await compileLaw(typed); } finally { busy = false; }
+    if(ticket!==revision||!writing||typed!==($('lawIn') as HTMLInputElement).value.trim())return;
     if (!('rule' in res)) { msg((res.why ? res.why + ' ' : '') + (ERRORS[res.error] || ERRORS.unknown) + ' Try the picker.', true); sfx('error'); return; }
     if (enactRule(typed, res.rule, res.decree, res.src)) ($('lawIn') as HTMLInputElement).value = '';
     return;
@@ -297,9 +347,9 @@ $('enact').onclick = async () => {
 };
 // point at something in the world to choose it
 cv.addEventListener('pointerdown', e => {
-  if (!picking) return; e.preventDefault();
+  if(!picking&&(paused||sim.status!=='play'))return;e.preventDefault();
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * BW / PX, y = (e.clientY - r.top) / r.height * BH / PX;
-  const id = subjectAt(sim, x, y); sfx('click'); openBuilder(id || 'world');
+  const id = subjectAt(sim, x, y);if(!id&&!picking)return;sfx('click'); openBuilder(id || 'world');
 });
 
 /* voice */
@@ -315,7 +365,7 @@ $('mic').onclick = () => {
 /* ================= pause ================= */
 function openPause() {
   paused = true; keys.L = keys.R = keys.J = false;
-  $('pTitle').textContent = daily ? 'Daily Axiom' : `${lvl.id} ${lvl.name}`; $('pText').textContent = lvl.text;
+  $('pTitle').textContent = daily ? 'Daily Axiom' : `${lvl.id} ${lvl.name}`; $('pText').textContent = lvl.text+(lvl.index>0&&lvl.index<=12?' ◆ '+trial(lvl):'');
   renderHints($('pHints')); ($('pHint') as HTMLButtonElement).hidden = daily || (save.hints[lvl.id] || 0) >= lvl.hints.length;
   $('pause').hidden = false;
 }
@@ -325,7 +375,7 @@ $('pResume').onclick = resume;
 $('pHint').onclick = () => moreHint();
 $('pRestart').onclick = () => { sim.reset(); hud(); resume(); };
 $('pClear').onclick = () => { laws = []; sim.setLaws([], false); sim.reset(); setLayers(0); hud(); resume(); };
-$('pQuit').onclick = () => { $('pause').hidden = true; if (daily) show('title'); else { renderLevels(lvl.world); show('levels'); } };
+$('pQuit').onclick = () => { $('pause').hidden = true; if(lvl.id==='lab')openLab();else if(daily)show('title');else{renderLevels(lvl.world);show('levels')} };
 document.addEventListener('visibilitychange', () => { if (document.hidden && current === 'game' && $('result').hidden && $('builder').hidden) openPause(); });
 
 /* ================= win ================= */
@@ -334,29 +384,39 @@ const localDay = (d: Date) => d.getFullYear() + '-' + String(d.getMonth() + 1).p
 function win() {
   sfx('win'); if (save.settings.haptics) haptic('success');
   burst(fx, sim.p.x + 0.35, sim.p.y + 0.45, '#ffcc33', 40);
-  const n = laws.length, m = minLaws(lvl), c = used(), st = c <= m ? 3 : c === m + 1 ? 2 : 1;
+  const n=laws.length, m=minLaws(lvl), c=Math.max(peak,used());
+  const lab=lvl.id==='lab', boss=lvl.index===13;
+  const medal=earned(lvl,flipped,attemptDeaths);
+  const st=1+Number(c<=m)+Number(medal);
   const sig = laws.map(l => ruleKey(l.rule)).sort().join('|');
   for (const l of laws) { const k = ruleCode(l.rule); if (!save.codex[k]) save.codex[k] = { code: k, decree: l.decree, first: l.text, at: new Date().toISOString() }; }
   save.stats.solves++; save.onboarded = true;
   let fresh = false; const words = laws.reduce((a, l) => a + l.text.split(/\s+/).length, 0);
   if (daily) {
-    const d = today(), prev = save.daily.results[d];
-    if (!prev || n < prev.laws) save.daily.results[d] = { laws: n, words, ms: Math.round(playMs) };
-    if (save.daily.last !== d) { const y = new Date(); y.setDate(y.getDate() - 1); save.daily.streak = save.daily.last === localDay(y) ? save.daily.streak + 1 : 1; save.daily.last = d; }
-  } else {
+    const d = dayKey, prev = save.daily.results[d];
+    if (!prev || c < prev.laws || (c===prev.laws&&playMs<prev.ms)) save.daily.results[d] = { laws: c, words, ms: Math.round(playMs) };
+    if (save.daily.last < d) { const y = new Date(d+'T12:00:00'); y.setDate(y.getDate() - 1); save.daily.streak = save.daily.last === localDay(y) ? save.daily.streak + 1 : 1; save.daily.last = d; }
+  } else if(lab){prove()}
+  else if(boss){save.medals[lvl.id]=true}
+  else {
+    if(medal)save.medals[lvl.id]=true;
     save.best[lvl.id] = Math.max(save.best[lvl.id] || 0, st);
     const list = save.sols[lvl.id] || (save.sols[lvl.id] = []); fresh = !list.includes(sig); if (fresh) list.push(sig);
   }
   persist(true);
-  setTimeout(() => {
+  winTimer=window.setTimeout(() => {
     paused = true;
-    const rs = $('rStars'); rs.innerHTML = ''; if (!daily) rs.append(stars(st));
+    const rs = $('rStars'); rs.innerHTML = ''; if (!daily&&!lab&&!boss) rs.append(stars(st));
     $('rTitle').textContent = `Solved with ${n === 1 ? 'one law' : n + ' laws'}`;
     const found = (save.sols[lvl.id] || []).length;
     $('rText').textContent = daily ? `${(playMs / 1000).toFixed(1)}s · streak ${save.daily.streak}` :
       (fresh ? `New solution. You have found ${found} for this level` : 'You have found this solution before') + (n > m ? `. It can be done with ${m}.` : '. Others exist.');
+    if(lab){$('rTitle').textContent='Design solved';$('rText').textContent='Your level code is ready to share.'}
+    else if(boss){$('rTitle').textContent=bosses[lvl.world-1]+' defeated';$('rText').textContent=finalWords[lvl.world-1]}
+    else if(!daily)$('rText').textContent=(fresh?'New solution! ':'')+found+' discovered · '+(c<=m?'★ ':'☆ ')+m+' slot target · '+(medal?'◆ ':'◇ ')+trial(lvl);
+    $('rMenu').textContent=lab?'Edit':daily?'Home':'Levels';
     const ol = $('rLaws'); ol.innerHTML = ''; laws.forEach(l => ol.append(el('li', '', l.text)));
-    ($('rNext') as HTMLButtonElement).hidden = daily || !ALL_LEVELS[ALL_LEVELS.indexOf(lvl) + 1];
+    ($('rNext') as HTMLButtonElement).hidden = lab || boss || daily || !ALL_LEVELS[ALL_LEVELS.indexOf(lvl) + 1];
     $('result').hidden = false;
   }, 650);
 }
@@ -366,21 +426,16 @@ $('rNext').onclick = () => {
   if (!levelUnlocked(n.id)) { if (worldUnlocked(n.world)) { renderLevels(n.world); show('levels'); } else show('worlds'); return; }
   startLevel(n);
 };
-$('rAgain').onclick = () => { laws = []; sim.setLaws([], false); sim.reset(); setLayers(0); hud(); $('result').hidden = true; paused = false; last = performance.now(); };
-$('rMenu').onclick = () => { $('result').hidden = true; if (daily) show('title'); else { renderLevels(lvl.world); show('levels'); } };
+$('rAgain').onclick = () => startLevel(lvl,daily);
+$('rMenu').onclick = () => { $('result').hidden = true; if(lvl.id==='lab')openLab();else if(daily)show('title');else{renderLevels(lvl.world);show('levels')} };
 $('rShare').onclick = async () => {
-  const t = daily ? `AXIOM Daily ${today()}: solved with ${laws.length} law${laws.length === 1 ? '' : 's'} in ${(playMs / 1000).toFixed(1)}s. Can you do it with fewer?`
+  const t = lvl.id==='lab'?encode(draft):daily ? `AXIOM Daily ${dayKey}: solved with ${laws.length} law${laws.length === 1 ? '' : 's'} in ${(playMs / 1000).toFixed(1)}s. Can you do it with fewer?`
     : `AXIOM ${lvl.id} "${lvl.name}" solved with ${laws.length} law${laws.length === 1 ? '' : 's'}:\n${laws.map((l, i) => ROMAN[i] + '. ' + l.text).join('\n')}`;
   toastMsg((await share(t)) ? 'Shared.' : 'Could not share.');
 };
 
 /* ================= daily ================= */
-function dailyLevel(): Level {
-  let h = 2166136261; for (const c of today()) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
-  const pool = ALL_LEVELS.filter(l => l.world > 1 && !l.decrees?.length), base = pool[(h >>> 0) % pool.length];
-  return { ...base, id: 'daily-' + today(), slots: Math.min(3, minLaws(base)) };
-}
-function startDaily() { startLevel(dailyLevel(), true); }
+function startDaily() {startLevel(dailyLevel(today()),true)}
 
 /* ================= input ================= */
 const KM: Record<string, 'L' | 'R' | 'J'> = { ArrowLeft: 'L', a: 'L', A: 'L', ArrowRight: 'R', d: 'R', D: 'R', ArrowUp: 'J', w: 'J', W: 'J', ' ': 'J' };
@@ -419,6 +474,7 @@ function renderSettings() {
     r.append(t); l.append(r);
   };
   tog('Sound effects', 'sfx'); tog('Music', 'music', applyMusicSetting); tog('Haptics', 'haptics');
+  tog('Left-handed controls','leftHanded');tog('Raise controls','highPad');
   tog('Reduce motion', 'reduced'); tog('Large touch controls', 'bigControls', () => document.body.classList.toggle('big', save.settings.bigControls));
   const act = (label: string, btn: string, f: () => void) => { const r = el('div', 'set px'); r.append(el('span', '', label)); const b = el('button', 'b', btn); b.onclick = f; r.append(b); l.append(r); };
   act('Purchases', 'Restore', async () => { const r = await restorePurchases(); if (r.ok && r.full) { save.full = true; persist(true); toastMsg('Full Constitution restored.'); } else toastMsg(r.error === 'web' ? 'Purchases work in the app.' : 'No purchase found.'); });
@@ -440,6 +496,7 @@ $('uRestore').onclick = async () => { const r = await restorePurchases(); if (r.
 on('entitlement', m => { if (m.full) { save.full = true; persist(true); } });
 on('back', () => {
   if (current === 'game') {
+    if(picking){openBuilder();return}
     if (!$('builder').hidden) closeBuilder(); else if (!$('result').hidden) $('rMenu').click(); else if (!$('pause').hidden) resume(); else openPause();
   } else if (current === 'levels' || current === 'unlock') show('worlds'); else if (current !== 'title') show('title');
 });
@@ -449,6 +506,37 @@ let toastT: any = 0;
 function toastMsg(t: string, ms = 2200) {
   if (current !== 'game') { const g = el('div', 'px'); g.textContent = t; g.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#262039;padding:10px 16px;z-index:50;max-width:80%;text-align:center'; document.body.append(g); setTimeout(() => g.remove(), ms); return; }
   const box = $('toast'); box.textContent = t; box.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => box.classList.remove('on'), ms);
+}
+
+function extra(title:string){
+  show('extra');$('extraTitle').textContent=title;$('extra').replaceChildren();$('s-extra').scrollTop=0;
+  return $('extra');
+}
+function openLab(){workshop(extra('Workshop'),startLevel,code=>club(code))}
+$('exitExtra').onclick=()=>show('title');
+$('tLab').onclick=openLab;
+$('tClub').onclick=()=>club();
+function club(code?:string){
+  const root=extra('Arcade');
+  const panel=block(root,'','div','sheet');
+  const solves=Object.keys(save.best).length;
+  const alts=Object.values(save.sols).reduce((n,a)=>n+Math.max(0,a.length-1),0);
+  const wins=Object.keys(save.medals).filter(k=>k.startsWith('boss-')).length;
+  block(panel,title()+' · '+totalStars()+' stars','h3');
+  block(panel,solves+' rooms · '+alts+' alternate solutions · '+wins+'/8 bosses · '+save.daily.streak+' day streak');
+  const suits=block(panel,'','div','row');
+  const choices:[string,boolean,string][]=[
+    ['Ember',true,''],['Tide',solves>=5,'5 rooms'],['Solar',alts>=3,'3 alternatives'],
+    ['Nova',wins>=1,'1 boss'],['Mint',Object.keys(save.daily.results).length>=3,'3 dailies']
+  ];
+  choices.forEach(([name,ok,req],i)=>{
+    button(suits,ok?name:name+' · '+req,()=>{save.suit=i;persist(true);club(code)},save.suit===i?'chosen':'').disabled=!ok;
+  });
+  const row=block(panel,'','div','row');
+  button(row,'Daily challenge',startDaily,'go');
+  button(row,'Build a level',openLab);
+  button(row,'Worlds',()=>show('worlds'));
+  if(code)block(panel,'Your proof is saved. Share the level code from Workshop.');
 }
 
 /* ================= boot ================= */

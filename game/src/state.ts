@@ -8,15 +8,19 @@ export interface Save {
   sols: Record<string, string[]>;          // level id -> rule-set signatures found
   hints: Record<string, number>;           // level id -> hints revealed
   codex: Record<string, { code: string; decree: string; first: string; at: string }>;
-  settings: { sfx: boolean; music: boolean; haptics: boolean; reduced: boolean; bigControls: boolean };
+  settings: { sfx: boolean; music: boolean; haptics: boolean; reduced: boolean; bigControls: boolean; leftHanded:boolean; highPad:boolean; diagnostics:boolean; language:string };
   full: boolean;                           // bought the Full Constitution
   daily: { last: string; streak: number; results: Record<string, { laws: number; words: number; ms: number }> };
   stats: { laws: number; deaths: number; solves: number };
+  medals: Record<string,boolean>;
+  drafts: string[];
+  proofs: string[];
+  suit: number;
   onboarded: boolean;
 }
 const fresh = (): Save => ({
-  v: 1, best: {}, sols: {}, hints: {}, codex: {},
-  settings: { sfx: true, music: true, haptics: true, reduced: false, bigControls: false },
+  v: 1, medals: {}, drafts: [], proofs: [], suit: 0, best: {}, sols: {}, hints: {}, codex: {},
+  settings: { sfx: true, music: true, haptics: true, reduced: false, bigControls: false, leftHanded:false, highPad:false, diagnostics:false, language:"en" },
   full: false, daily: { last: '', streak: 0, results: {} }, stats: { laws: 0, deaths: 0, solves: 0 }, onboarded: false
 });
 
@@ -30,9 +34,9 @@ export function persist(now = false) {
   const run = () => saveRaw(JSON.stringify(save));
   if (now) run(); else timer = setTimeout(run, 250);
 }
-export function resetProgress() { const f = fresh(); const full = save.full; Object.assign(save, f, { full, onboarded: true }); persist(true); }
+export function resetProgress() { const f = fresh(); const {full,drafts,proofs} = save; Object.assign(save, f, { full,drafts,proofs, onboarded: true }); persist(true); }
 
-export const FREE_WORLDS = 1;
+export const FREE_WORLDS = 2;
 export const worldOpenByPurchase = (n: number) => n <= FREE_WORLDS || save.full;
 export const solvedIn = (n: number) => WORLDS[n - 1].levels.filter(l => save.best[l.id]).length;
 export const NEED_TO_OPEN = 8;
