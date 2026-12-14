@@ -3,6 +3,8 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
+    branches: ['feature/axiom-2']
+    paths: ['game/**', 'app/**', '.github/workflows/android-apk.yml']
     tags: ['v*']
 jobs:
   apk:
@@ -24,6 +26,9 @@ jobs:
       - name: Install app dependencies
         working-directory: app
         run: npm ci
+      - name: Check the native shell
+        working-directory: app
+        run: npm run typecheck
       - name: Generate the Android project
         working-directory: app
         run: npx expo prebuild --platform android --clean
