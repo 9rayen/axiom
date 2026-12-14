@@ -66,6 +66,10 @@ export function arena(w:number):Level {
     decrees};
 }
 
+export const events=['Sprint','No flips','Fading laws','Judge','Mystery','Material only','Free choice'];
+export function eventFor(date:string){
+  return /^\d{4}-\d\d-\d\d$/.test(date)?events[new Date(date+'T12:00:00Z').getUTCDay()]:'Free choice';
+}
 // A continuous floor and full-height seals leave a walkable route with the listed laws.
 export function dailyLevel(date:string):Level {
   let seed=17;
@@ -80,8 +84,11 @@ export function dailyLevel(date:string):Level {
   }
   for(let x=3;x<21;x++)if(g[1][x]==='.')rect(g,x,1,x,1+pick(6),'#');
   const reverse=pick(2);g[12][reverse?21:2]='P';g[12][reverse?2:21]='G';
+  const event=eventFor(date);
+  const decree=event==='Judge'?'gravity is strong':event==='Mystery'?['I jump lower','gravity is weak','gravity is strong'][pick(3)]:null;
   return {id:'daily-'+date,name:'Daily Axiom',index:0,world:1+pick(8),map:g.map(r=>r.join('')),
-    slots:count,solutions:[keys],hints:[],text:'Cross the seals in '+count+' slots. Beat your best time.'};
+    slots:count,solutions:[keys],hints:[],decrees:decree?[decreeAt(1.5,decree)]:[],
+    text:event+' · '+count+' slots. '+(event==='Fading laws'?'All laws expire together after five seconds.':event==='Sprint'?'Beat the eight-second reset.':'Cross the seals.')};
 }
 
 export type Draft={world:number;slots:number;map:string[];ban:boolean};

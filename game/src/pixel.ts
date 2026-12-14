@@ -265,7 +265,7 @@ export function renderWorld(sim: Sim, fx: FX, t: number, world: number, hideDead
   if (fx.ripple > 0 && !style.still) {
     bx.fillStyle='rgba(5,10,30,'+fx.ripple*.38+')';bx.fillRect(0,0,BW,BH);
     bx.save();bx.globalCompositeOperation='lighter';
-    const wave=(1-fx.ripple)*420;
+    const wave=Math.max(0,1-fx.ripple)*420;
     bx.strokeStyle=inks[style.suit];bx.globalAlpha=.36*fx.ripple;bx.lineWidth=11;
     bx.beginPath();bx.arc(fx.rx*PX,fx.ry*PX,wave,0,Math.PI*2);bx.stroke();bx.restore(); // a ring of light expands from where the law was enacted
     const rad = (1 - fx.ripple) * 420; bx.globalAlpha = fx.ripple * 0.7;

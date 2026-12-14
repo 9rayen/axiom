@@ -23,6 +23,7 @@ for(let n=0;n<374;n++){
   sim.setLaws(rules,false);sim.reset();
   const left=sim.p.x>12;
   while(sim.status==='play'&&sim.tick<1200)sim.step({left,right:!left,jump:false});
+  if(n>=8)assert(sim.rt<5);
   assert.equal(sim.status,'won',level.id+' '+level.solutions[0]);
 }
 assert(!earned(ALL_LEVELS[0],true,0));

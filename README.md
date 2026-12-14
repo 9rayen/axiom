@@ -1,4 +1,7 @@
-# AXIOM
+# AXIOM 2 · The Last Law
+
+This development branch adds eight optional boss arenas, date-generated challenges, a level workshop and optional online play. Read [the release and test notes](EDITION.md) before a store build.
+
 
 A puzzle platformer where you rewrite the laws of physics in plain language. It has 96 levels across 8 worlds and runs on iOS and Android from one codebase.
 
@@ -57,7 +60,7 @@ To change the model later: `supabase secrets set GROQ_MODEL=openai/gpt-oss-120b`
 3. Go to **Actions > iOS unsigned IPA > Run workflow**. When it finishes, download `AXIOM-ipa`.
 4. Open **Sideloadly**, drop in `AXIOM-unsigned.ipa`, sign in with your Apple ID and install.
 
-These test builds set `EXPO_PUBLIC_DEV_UNLOCK=1`, so the Unlock button opens all worlds without a store.
+These test builds set `EXPO_PUBLIC_DEV_UNLOCK=1`, so the Unlock button removes the purchase gate without a store. Progression still applies.
 
 **Android:** go to **Actions > Android APK > Run workflow**, download `AXIOM-apk` and install it on the phone.
 
@@ -87,7 +90,7 @@ npx expo run:android                         # needs Android Studio
    ```
    EAS builds and signs in the cloud, so you don't need a Mac. Do the same with `--platform android`.
 4. Store listing checklist:
-   - **Privacy:** sentences the parser can't read are sent anonymously to the compiler. No account and no tracking.
+   - **Privacy:** sentences the parser can't read are sent anonymously to the compiler. Arcade uses optional email sign-in. Review the disclosures in EDITION.md.
    - **Age rating:** 4+.
    - **Category:** Games > Puzzle.
    - **Screenshots:** use the 2-1, 4-4, 6-6 and 7-12 levels.
@@ -97,13 +100,13 @@ npx expo run:android                         # needs Android Studio
 | World | Theme | Teaches | Free |
 | --- | --- | --- | --- |
 | 1 Foundations | Stone lab | Gravity and body laws | Yes |
-| 2 Matter | Crystal caves | Solid/passable, water, the timing of a law | Unlock |
+| 2 Matter | Crystal caves | Solid/passable, water, the timing of a law | Yes |
 | 3 Elements | Volcano | Lava, fire, ice, wood, transforms | Unlock |
 | 4 Combination | Observatory | Bounce (hold jump to pump), colours, "everything", pairs of laws | Unlock |
 | 5 Timing | Clock tower | Rising lava, time laws, drones you can ride | Unlock |
 | 6 Relations | Factory | Crates, plates, gates, swapping, floating crates | Unlock |
 | 7 Opposition | Courtroom | The Judge enacts laws on his own clock (time laws cannot delay him); yours override his | Unlock |
-| 8 The Last Axiom | The void | One law per level, everything combined | Unlock |
+| 8 The Last Axiom | The void | One to three slots, everything combined | Unlock |
 
 The full level list with every verified solution is in [LEVELS.md](LEVELS.md).
 
@@ -112,9 +115,10 @@ The full level list with every verified solution is in [LEVELS.md](LEVELS.md).
 - Gravity can be weakened to 0.3 at most. You can double jump but not triple jump.
 - A level has 1 to 3 law slots. One law has one effect.
 - Laws apply to the whole world, including you. Laws stay in force after a death.
-- Stars depend on how many laws you used compared with the fewest known for that level.
+- Earn one star for completion, one for meeting the authored slot target and one for the optional challenge. The best previous score is preserved.
 - Your laws always override the Judge's decrees.
-- A world opens after you solve 8 levels of the previous world. Worlds 2 to 8 need the one-time unlock.
+- A world opens after you solve 8 levels of the previous world. Worlds 3 to 8 need the one-time unlock.
 
-### Ideas for after launch
-Law Duels (real-time PvP with sabotage laws), Creator mode with a "prove it" solve, a global Daily leaderboard, and French/Arabic UI text (the AI compiler already accepts any language).
+### New modes
+
+Tap Workshop to paint a level and test it. Tap Arcade for suits, challenges and optional online services. The world screen unlocks each boss after eight solves.
