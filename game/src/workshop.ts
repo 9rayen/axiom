@@ -1,3 +1,4 @@
+import {tr} from './language';
 import { Level, Sim } from './engine/core';
 import { background, renderWorld, newFX, BW, BH } from './pixel';
 import { custom, decode, Draft, encode, validateDraft } from './modes';
@@ -7,7 +8,7 @@ import { WORLDS } from './levels';
 import { share } from './bridge';
 
 export function button(parent:HTMLElement,label:string,action:()=>void,cls='') {
-  const b=document.createElement('button');b.className='b '+cls;b.textContent=label;b.onclick=action;parent.append(b);return b;
+  const b=document.createElement('button');b.className='b '+cls;b.textContent=tr(label);b.onclick=action;parent.append(b);return b;
 }
 export function block(parent:HTMLElement,text='',tag='p',cls=''){
   const node=document.createElement(tag);node.className=cls;node.textContent=text;parent.append(node);return node;
@@ -68,7 +69,7 @@ export function workshop(root:HTMLElement,run:(l:Level)=>void,publish:(code:stri
   }
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);checkpoint();drawing=true;paint(e)};
   canvas.onpointermove=paint;canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>{drawing=false};
-  const actions=block(left,'','div','row');
+  const actions=block(left,'','div','row actions');left.prepend(actions);
   button(actions,'Test',()=>{rememberDraft();run(custom(draft))},'go');
   button(actions,'Undo',()=>{draft=undo.pop()||draft;draw()});
   button(actions,'New',()=>{checkpoint();draft=blank();draw()});

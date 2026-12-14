@@ -1,7 +1,7 @@
 // Talks to the native shell (Expo) when running inside the app; falls back to the browser otherwise.
 
 export interface Config {
-  compileUrl: string; anonKey: string; platform: 'ios' | 'android' | 'web'; version: string;
+  prices?:Record<string,string>; onlineUrl?:string; compileUrl: string; anonKey: string; platform: 'ios' | 'android' | 'web'; version: string;
   priceLabel: string; devUnlock: boolean;
 }
 declare global {
@@ -15,7 +15,7 @@ declare global {
 
 const boot = window.AXIOM_BOOT || {};
 export const config: Config = {
-  compileUrl: '', anonKey: '', platform: 'web', version: '1.0.0', priceLabel: '$4.99', devUnlock: false,
+  compileUrl: '', anonKey: '', platform: 'web', version: '2.0.0', priceLabel: '$3.99', devUnlock: false,
   ...(boot.config || {})
 };
 export const native = !!window.ReactNativeWebView;
@@ -62,11 +62,11 @@ export async function share(text: string): Promise<boolean> {
 }
 
 /* purchases */
-export async function purchase(): Promise<{ ok: boolean; full?: boolean; error?: string }> {
-  if (native) return request('purchase', {}, 180000);
+export async function purchase(product='axiom_full_constitution'): Promise<{ ok: boolean; full?: boolean; prism?:boolean; error?: string }> {
+  if (native) return request('purchase', { product }, 180000);
   return { ok: false, error: 'web' };
 }
-export async function restorePurchases(): Promise<{ ok: boolean; full?: boolean; error?: string }> {
+export async function restorePurchases(): Promise<{ ok: boolean; full?: boolean; prism?:boolean; error?: string }> {
   if (native) return request('restore', {}, 60000);
   return { ok: false, error: 'web' };
 }

@@ -15,11 +15,11 @@ export interface Save {
   medals: Record<string,boolean>;
   drafts: string[];
   proofs: string[];
-  suit: number;
+  suit: number; prism:boolean; errors:Record<string,number>;
   onboarded: boolean;
 }
 const fresh = (): Save => ({
-  v: 1, medals: {}, drafts: [], proofs: [], suit: 0, best: {}, sols: {}, hints: {}, codex: {},
+  v: 1, medals: {}, drafts: [], proofs: [], suit: 0, prism:false, errors:{}, best: {}, sols: {}, hints: {}, codex: {},
   settings: { sfx: true, music: true, haptics: true, reduced: false, bigControls: false, leftHanded:false, highPad:false, diagnostics:false, language:"en" },
   full: false, daily: { last: '', streak: 0, results: {} }, stats: { laws: 0, deaths: 0, solves: 0 }, onboarded: false
 });
@@ -34,7 +34,7 @@ export function persist(now = false) {
   const run = () => saveRaw(JSON.stringify(save));
   if (now) run(); else timer = setTimeout(run, 250);
 }
-export function resetProgress() { const f = fresh(); const {full,drafts,proofs} = save; Object.assign(save, f, { full,drafts,proofs, onboarded: true }); persist(true); }
+export function resetProgress() { const f = fresh(); const {full,prism,drafts,proofs} = save; Object.assign(save, f, { full,prism,drafts,proofs, onboarded: true }); persist(true); }
 
 export const FREE_WORLDS = 2;
 export const worldOpenByPurchase = (n: number) => n <= FREE_WORLDS || save.full;
@@ -55,10 +55,15 @@ export function nextLevelId(): string {
 }
 export function title(): string {
   const s = totalStars(), c = Object.keys(save.codex).length;
-  if (s >= 240 && c >= 14) return 'Axiom';
+  const medals=Object.keys(save.medals);
+  if (s>=288&&medals.length>=104) return 'Axiom';
+  if (medals.filter(id=>id.startsWith('boss-')).length===8) return 'High Judge';
+  if (Object.keys(save.best).length===96) return 'Reality Breaker';
   if (s >= 160) return 'Architect';
   if (s >= 90) return 'Judge';
-  if (s >= 30) return 'Legislator';
+  if (Object.values(save.sols).reduce((n,v)=>n+Math.max(0,v.length-1),0)>=30)return 'Scientist';
+  if (s >= 30||c>=20) return 'Legislator';
+  if (Object.keys(save.best).length>=5)return 'Apprentice';
   return 'Citizen';
 }
 export function today(): string { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }

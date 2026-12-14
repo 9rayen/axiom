@@ -110,8 +110,27 @@ const PLAYER = [ // 12 x 15, legend: w white, s shade, v visor, b boot, o outlin
 const RUN2 = ['..owwwwwwo..', '.owso..owso.', '.obbo...obbo', '.oooo...oooo'];
 const PCOL: Record<string, string> = { o: '#1a1424', w: '#f4f1ea', s: '#c3c8d4', v: '#ff6b4a', b: '#59607a' };
 export const style = { suit:0, still:false };
-const inks=['#ff805f','#62f6ea','#ffcc55','#db90ff','#89f782'];
+const inks=['#ff805f','#62f6ea','#ffcc55','#db90ff','#89f782','#ff9ae5'];
 const glow=['#74caff','#74ffed','#ff824a','#c3a3ff','#ffc761','#89f782','#ff5b78','#f6cbff'];
+// Pixel orbits are drawn in game coordinates, independent of device scale.
+function orbit(c:C2,x:number,y:number,radius:number,t:number,color:string) {
+  c.save();c.translate(x,y);
+  const light=c.createRadialGradient(0,0,radius*.7,0,0,radius*2.2);
+  light.addColorStop(0,color+'66');light.addColorStop(1,color+'00');
+  c.fillStyle=light;c.fillRect(-radius*3,-radius*3,radius*6,radius*6);
+  for(let k=-radius;k<=radius;k++){
+    const h=Math.floor(Math.sqrt(radius*radius-k*k));
+    r(c,k<0?'#473b87':'#372f72',-h,k,2*h,1);
+    r(c,k<-radius*.55?'#fdad89':k<-radius*.2?'#d97696':'#8154a2',-h,k,Math.floor(h*(1.22-k/radius*.72)),1);
+    if((k+radius)%7===0)r(c,'#351d554a',-h,k,2*h,2);
+  }
+  for(let i=0;i<360;i++){
+    const a=i*Math.PI/180,xx=Math.sin(a)*radius*1.78,yy=Math.cos(a)*radius*.36-xx*.34;
+    if(Math.cos(a)>0||xx*xx+yy*yy>radius*radius)r(c,i%6?'#f2b08c':'#ffdfac',Math.round(xx),Math.round(yy),2,2);
+  }
+  r(c,'#fff2d6',Math.round(Math.sin(t*.5)*radius*1.9),Math.round(Math.cos(t*.5)*radius*1.2),3,3);
+  c.restore();
+}
 function atmosphere(c:C2,sim:Sim,t:number,w:number) {
   c.save();
   const color=glow[w-1], p=sim.p;
@@ -127,6 +146,21 @@ function atmosphere(c:C2,sim:Sim,t:number,w:number) {
     r(c,color,dx,dy,depth===3?2:1,1);
   }
   c.globalAlpha=1;
+  if(w===4||w===8)orbit(c,sim.level.id==='demo'?181:275,sim.level.id==='demo'?115:72,sim.level.id==='demo'?34:22,t,color);
+  if(w===1||w===6)for(let i=0;i<6;i++){
+    const x=29+i*62;const n=Math.floor((t*23+i*41)%114);
+    r(c,color+'33',x,26,1,114);r(c,color+'95',x,26+n,1,6);
+    r(c,color+'44',x-5,26,11,2);
+  }
+  if(w===5)for(let i=0;i<5;i++){
+    const a=t*(i%2?-1:1)+i;c.strokeStyle='#d3b26d99';c.beginPath();c.moveTo(50+i*90,70+i%2*40);
+    c.lineTo(50+i*90+Math.sin(a)*21,70+i%2*40+Math.cos(a)*21);c.stroke();
+  }
+  if(w===2||w===3)for(let i=0;i<7;i++){
+    const x=18+i*55,y=35+(i*59)%120;c.fillStyle=color+'24';
+    c.fillRect(x,y,3,160);r(c,color+'88',x,y+Math.floor((t*40+i*16)%105),2,8);
+  }
+  if(w===7)for(let i=0;i<4;i++)r(c,'#e43e4f44',68+i*78,40+Math.floor(Math.sin(t*2+i)*4),10,72);
   if(sim.level.index===13){
     c.translate(192,48+Math.round(3*Math.sin(t*2)));
     const pulse=10+Math.sin(3*t)*3;
@@ -216,6 +250,14 @@ export function renderWorld(sim: Sim, fx: FX, t: number, world: number, hideDead
       bx.globalAlpha=1;
     }
     if(p.ground)r(bx,'#0006',Math.round(p.x*PX)-2,Math.round((p.y+(p.gdir>0?p.h:0))*PX)-1,15,2);
+    // A clipped reflection follows the player at the surface.
+    const below=sim.grid[Math.floor(p.y+p.h+.1)]?.[Math.floor(p.x+.35)];
+    if(below==='water'||below==='ice'||below==='lava'){
+      bx.save();bx.globalAlpha=.3;bx.translate(0,Math.round((p.y+p.h)*PX)*2);bx.scale(1,-1);
+      drawPlayer(bx,Math.round(p.x*PX),Math.round(p.y*PX),p.face,false,'idle',t);bx.restore();
+    }
+    const danger=[-1,1].some(dx=>{const k=sim.grid[Math.floor(p.y+.45)]?.[Math.floor(p.x+.35)+dx];return k&&sim.props[k].deadly});
+    if(danger&&!style.still){r(bx,'#ffd850',Math.floor(p.x*PX)+6,Math.floor(p.y*PX)-9,2,4);r(bx,'#ffd850',Math.floor(p.x*PX)+6,Math.floor(p.y*PX)-4,2,2)}
     drawPlayer(bx, Math.round(p.x * PX + (p.w * PX - 12) / 2), Math.round(p.y * PX + p.h * PX - 15), p.face, p.gdir < 0, !p.ground ? 'air' : moving ? 'run' : 'idle', t);
   }
   for (const q of fx.parts) { bx.globalAlpha = Math.max(0, Math.min(1, q.l * 2)); r(bx, q.c, Math.round(q.x * PX), Math.round(q.y * PX), 2, 2); }

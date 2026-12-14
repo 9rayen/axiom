@@ -35,28 +35,35 @@ export function earned(l:Level, flipped:boolean, deaths:number) {
 // Optional duels are separate from the original maps and save keys.
 export function arena(w:number):Level {
   const g=room(), i=w-1;
-  const [hazard,order,answer] = [
-    ['S','gravity is strong','spikes are harmless'],
-    ['B','I jump lower','crystal is passable'],
-    ['R','gravity is strong','lava is harmless'],
-    ['F','I jump lower','fire is harmless'],
-    ['W','gravity is strong','water is harmless'],
-    ['H','I jump lower','gates are passable'],
-    ['T','gravity is strong','wood is passable'],
-    ['F','I jump lower','fire is harmless']
+  const patterns=[
+    ['S'],['B'],['R'],['F','B'],['W','B'],['H','Y'],['T','R'],['F','B','R']
   ][i];
-  rect(g,7,1,8,12,hazard);
-  const pair=w>=4;
-  if (pair) rect(g,15,1,16,12,w===7?'R':'B');
-  if (w===8) rect(g,19,1,19,12,'R');
-  g[12][2]='P'; g[12][21]='G';
-  const keys=[answer];
-  if(pair)keys.push(w===7?'lava is harmless':'crystal is passable');
-  if(w===8)keys.push('lava is harmless');
+  const answers:Record<string,string>={S:'spikes are harmless',B:'crystal is passable',R:'lava is harmless',
+    F:'fire is harmless',W:'water is harmless',H:'gates are passable',Y:'drones are harmless',T:'wood is passable'};
+  const curses:Record<string,string>={S:'spikes are deadly',B:'crystal is solid',R:'lava is deadly',
+    F:'fire is deadly',W:'water is deadly',H:'gates are solid',Y:'drones are deadly',T:'wood is solid'};
+  const keys=patterns.map(k=>answers[k]);
+  patterns.forEach((tile,j)=>{
+    const x=[7,14,18][j];
+    if(tile==='Y'){g[12][x]='Y';g[12][x+4]='Y';return}
+    rect(g,x,1,x+1,12,tile);
+    for(let y=2;y<11;y+=3)g[y][x+1]='.';
+  });
+  if(w===1)rect(g,10,12,19,12,'S');
+  if(w===2)for(let x=11;x<=18;x+=3)rect(g,x,5,x,12,'B');
+  if(w===3)rect(g,12,10,17,12,'R');
+  if(w===4)rect(g,9,1,13,8,'F');
+  if(w===5)rect(g,10,10,13,12,'W');
+  if(w===6)rect(g,10,1,20,11,'#');
+  if(w===7)rect(g,10,12,13,12,'R');
+  g[12][2]='P';g[12][21]='G';
+  const decrees=patterns.map((k,j)=>decreeAt(.35+j*1.15,curses[k]));
+  if(w===5)decrees.push(decreeAt(2,'time is slow'));
+  if(w===7)decrees.push(decreeAt(2,'gravity is strong'));
   return {world:w,index:13,id:'boss-'+w,name:bosses[i],map:g.map(r=>r.join('')),
     text:'Break the seals before the room resets. Your laws survive.',
     slots:keys.length,solutions:[keys],hints:keys,
-    decrees:[decreeAt(0,order),decreeAt(4,'gravity is strong')]};
+    decrees};
 }
 
 // A continuous floor and full-height seals leave a walkable route with the listed laws.

@@ -5,6 +5,8 @@
   "private": true,
   "scripts": {
     "start": "expo start --dev-client",
+    "bundle-game": "npm --prefix ../game ci --include=dev && npm --prefix ../game run build",
+    "eas-build-post-install": "npm run bundle-game && node scripts/check-release.cjs",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "prebuild": "expo prebuild --clean",

@@ -2,6 +2,8 @@ import '@fontsource/pixelify-sans/latin-400.css';
 import '@fontsource/pixelify-sans/latin-600.css';
 import '@fontsource/pixelify-sans/latin-700.css';
 import { Sim, Level, Rule, ruleKey, ruleCode, ruleCost, decree, DT, Color } from './engine/core';
+import { tr, language } from './language';
+import { online, onlineStep, outcome, finish, disconnect, duel } from './arcade';
 import { style } from './pixel';
 import { arena, bosses, dailyLevel, earned, finalWords, story, trial, encode } from './modes';
 import { workshop, button, block, draft, prove } from './workshop';
@@ -20,7 +22,7 @@ const ROMAN = ['I', 'II', 'III'];
 const isTouch = matchMedia('(hover:none)').matches || 'ontouchstart' in window;
 if (isTouch) document.body.classList.add('touch');
 document.body.classList.toggle('big', save.settings.bigControls);
-const dpr = () => Math.min(devicePixelRatio || 1, 3);
+const dpr = () => Math.min(devicePixelRatio || 1, 2);
 
 /* ================= background scene (menus) ================= */
 const bgc = $('bg') as HTMLCanvasElement, bgx = bgc.getContext('2d')!;
@@ -32,6 +34,7 @@ const DEMO: Level = {
 let demo = new Sim(DEMO), demoFx = newFX(), bgWorld = 1, bgRaf = 0, bgT = 0, bgLast = 0, demoDir = 1;
 function bgSize() { bgc.width = Math.round(innerWidth * dpr()); bgc.height = Math.round(innerHeight * dpr()); }
 function bgFrame(now: number) {
+  if(now-bgLast<32){bgRaf=requestAnimationFrame(bgFrame);return}
   const dt = save.settings.reduced?0:Math.min(0.05, (now - bgLast) / 1000); bgLast = now; bgT += dt;
   for (let i = 0; i < Math.round(dt / DT); i++) {
     const p = demo.p;
@@ -44,18 +47,19 @@ function bgFrame(now: number) {
   // world art fills the screen, the little demo plays along the bottom
   const W = bgc.width, H = bgc.height, s = Math.max(W / BW, H / BH);
   bgx.imageSmoothingEnabled = false;
-  const img = current === 'title' ? renderWorld(demo, demoFx, bgT, 1) : background(bgWorld);
-  bgx.drawImage(img, (W - BW * s) / 2, (H - BH * s) / 2, BW * s, BH * s);
-  bgx.fillStyle = current === 'title' ? 'rgba(13,10,20,.25)' : 'rgba(13,10,20,.45)'; bgx.fillRect(0, 0, W, H);
+  const img = current === 'title' ? renderWorld(demo, demoFx, bgT, 4) : background(bgWorld);
+  bgx.drawImage(img, (W - BW * s) / 2, current==='title'?H-BH*s:(H - BH * s) / 2, BW * s, BH * s);
+  bgx.fillStyle = current === 'title' ? 'rgba(13,10,20,.08)' : 'rgba(13,10,20,.45)'; bgx.fillRect(0, 0, W, H);
   bgRaf = requestAnimationFrame(bgFrame);
 }
 function startBg() { cancelAnimationFrame(bgRaf); bgSize(); bgLast = performance.now(); bgRaf = requestAnimationFrame(bgFrame); }
 
 /* ================= navigation ================= */
 let current = '', winTimer=0, introTimer=0, attemptDeaths=0, castUntil=0, revision=0, dayKey='', peak=0;
-let flipped=false;
+let flipped=false;let compiled:Awaited<ReturnType<typeof compileLaw>>|undefined, reviewed='';
 function show(name: string) {
-  style.still=save.settings.reduced; style.suit=save.suit;
+  if(name!=='game'&&(current==='extra'||current==='game'))disconnect();
+  style.still=save.settings.reduced; style.suit=save.suit===5&&!save.prism?0:save.suit;
   if(name!=='game') { clearTimeout(winTimer);clearTimeout(introTimer); }
   if(name!=='extra') $('extra').replaceChildren();
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + name));
@@ -74,7 +78,7 @@ addEventListener('resize', () => { bgSize(); if (current === 'game') layout(); }
 /* ================= title ================= */
 function renderTitle() {
   const done = Object.keys(save.best).length;
-  $('tPlay').textContent = done ? 'Continue' : 'Play';
+  language();$('tPlay').textContent = tr(done ? 'Continue' : 'Play');
   $('tMeta').textContent = done ? `${title()} · ${totalStars()} stars · ${done}/${ALL_LEVELS.length} levels` : `${ALL_LEVELS.length} levels · ${WORLDS.length} worlds`;
 }
 $('tPlay').onclick = () => { sfx('click'); if (!Object.keys(save.best).length) startLevel(ALL_LEVELS[0]); else show('worlds'); };
@@ -159,7 +163,7 @@ function startLevel(l: Level, isDaily = false) {
   ($('lawIn') as HTMLInputElement).value='';$('toast').classList.remove('on');
   lvl = l; daily = isDaily; sim = new Sim(l); laws = []; fx = newFX(); playMs = 0; paused = false; busy = false; picking = false;
   ['builder', 'pause', 'result'].forEach(id => ($(id).hidden = true)); $('pick').hidden = true;
-  $('match').hidden=true;show('game'); layout(); hud();
+  $('match').replaceChildren();$('match').hidden=true;show('game'); layout(); hud();
   banner(isDaily ? 'DAILY AXIOM' : `${l.id} ${l.name.toUpperCase()}`, l.text, 3.2);
   startMusic(l.world); setLayers(0);
   introTimer=window.setTimeout(()=>{
@@ -177,7 +181,7 @@ function frame(now: number) {
     acc += dt*(now<castUntil?.22:1); playMs += dt * 1000;
     while (acc >= DT) {
       acc -= DT;
-      if (sim.status === 'play') { sim.step({ left: keys.L, right: keys.R, jump: keys.J }); handleEvents();
+      if (sim.status === 'play') { if(duel())onlineStep(sim,keys);else sim.step({ left: keys.L, right: keys.R, jump: keys.J }); handleEvents();
         if(lvl.index===13 && sim.status==='play' && sim.rt>=14){sim.die('reset');handleEvents()} }
       if (sim.status === 'dead') { deadTimer -= DT; if (deadTimer <= 0) { sim.reset(); hud(); } }
       if (sim.status === 'won') break;
@@ -207,7 +211,7 @@ function handleEvents() {
       case 'push': if (clock - lastPush > 0.15) { sfx('push'); lastPush = clock; } break;
       case 'gate_open': case 'gate_close': sfx(e); break;
       case 'decree': { const d = (lvl.decrees || [])[sim.dec - 1]; sfx('decree'); fx.shake = 0.5; banner('THE JUDGE DECREES', d ? '"' + d.text + '"' : '', 2.4, true); if (save.settings.haptics) haptic('heavy'); break; }
-      case 'die': attemptDeaths++; deadTimer = 0.75; save.stats.deaths++; sfx('die'); fx.shake = 0.6; burst(fx, p.x + p.w / 2, p.y + p.h / 2, '#ff6b4a', 28); if (save.settings.haptics) haptic('error'); toastMsg(attemptDeaths%5===0?'Judge: Shall I lower the ceiling too?':sim.cause==='reset'?'Time reset. Your laws remain.':DEATH[sim.cause] || 'Try again.'); break;
+      case 'die': if(!save.settings.reduced)burst(fx,p.x+.35,p.y+.4,sim.cause==='water'?'#83fbff':sim.cause==='lava'?'#ffb443':'#dee6ff',18);attemptDeaths++; deadTimer = 0.75; save.stats.deaths++; sfx('die'); fx.shake = 0.6; burst(fx, p.x + p.w / 2, p.y + p.h / 2, '#ff6b4a', 28); if (save.settings.haptics) haptic('error'); toastMsg(attemptDeaths%5===0?'Judge: Shall I lower the ceiling too?':sim.cause==='reset'?'Time reset. Your laws remain.':DEATH[sim.cause] || 'Try again.'); break;
       case 'win': win(); break;
     }
   }
@@ -242,7 +246,14 @@ function enactRule(text: string, rule: Rule, dec: string, src: string): boolean 
   if(rule.type==='gravity_flip'&&rule.trigger!=='none')flipped=true;
   peak=Math.max(peak,used());
   if(!save.settings.reduced){castUntil=performance.now()+460;burst(fx,sim.p.x+.35,sim.p.y+.45,'#74fff1',28)}
+  const oldGrid=sim.grid;
   sim.setLaws(laws.map(l => l.rule)); handleEvents();
+  if(!save.settings.reduced){
+    let count=0;
+    sim.grid.forEach((row,y)=>row.forEach((k,x)=>{
+      if(oldGrid[y][x]!==k&&count++<22)burst(fx,x+.5,y+.5,'#93fcfa',4);
+    }));
+  }
   fx.ripple = 1; fx.rx = sim.p.x + 0.35; fx.ry = sim.p.y + 0.45;
   banner('LAW ' + ROMAN[laws.length - 1] + ' ENACTED', dec, 2);
   sfx('enact'); if (save.settings.haptics) haptic('medium'); setLayers(laws.length);
@@ -250,7 +261,7 @@ function enactRule(text: string, rule: Rule, dec: string, src: string): boolean 
 }
 function repeal(i: number) {
   const l = laws.splice(i, 1)[0]; sim.setLaws(laws.map(x => x.rule)); handleEvents();
-  sfx('repeal'); setLayers(laws.length); msg('Repealed: "' + l.text + '"'); hud(); renderSlots();
+  sfx('repeal'); setLayers(laws.length);renderBuilder(); msg('Repealed: "' + l.text + '"'); hud(); renderSlots();
 }
 function msg(t: string, err = false) { const s = $('msg'); s.textContent = t; s.classList.toggle('err', err); }
 
@@ -258,7 +269,7 @@ function msg(t: string, err = false) { const s = $('msg'); s.textContent = t; s.
 let selS: Subject | null = null, selV: Verb | null = null, selNear = '', selColor: Color | null = null, writing = false;
 function openBuilder(subjectId?: string) {
   if(sim.status!=='play'||current!=='game'||!$('pause').hidden||!$('result').hidden)return;
-  revision++;writing=false;$('banner').classList.remove('on');$('toast').classList.remove('on');
+  revision++;writing=false;compiled=undefined;reviewed='';$('enact').textContent=tr('Enact');$('banner').classList.remove('on');$('toast').classList.remove('on');
   paused = true; keys.L = keys.R = keys.J = false; picking = false; $('pick').hidden = true;
   $('billNo').textContent = `Law ${ROMAN[Math.min(laws.length, 2)]} of ${slots()}`;
   if (subjectId) { selS = subjects(sim).find(s => s.id === subjectId) || null; selV = null; selNear = ''; selColor = null; }
@@ -269,10 +280,12 @@ function closeBuilder() { revision++;picking=false;$('pick').hidden=true; $('bui
 function chip(label: string, icon: string | null, sel: boolean, onClick: () => void, cls = '') {
   const b = el('button', 'chip' + (sel ? ' sel' : '') + (cls ? ' ' + cls : ''));
   if (icon) { const i = new Image(); i.src = iconURL(icon); i.alt = ''; b.append(i); }
-  b.append(el('span', '', label)); b.onclick = () => { sfx('click'); onClick(); }; return b;
+  b.append(el('span', '', tr(label))); b.onclick = () => { sfx('click'); onClick(); }; return b;
 }
 function renderBuilder() {
   const what = $('cWhat');
+  $('billNo').textContent=used()+' / '+slots();
+  $('billT').insertBefore($('toggleWrite'),$('bClose'));$('billT').insertBefore($('bHint'),$('bClose'));
   for(const id of ['cWhat','cDoes','cMore','lDoes','lMore'])$(id).style.display=writing?'none':'';
   (what.previousElementSibling as HTMLElement).hidden=writing; what.innerHTML = '';
   what.append(chip('Point at it', null, false, () => { $('builder').hidden = true; picking = true; $('pick').hidden = false; }, 'pt'));
@@ -301,11 +314,13 @@ function renderBuilder() {
     c.fillStyle=selS?.kind==='me'?'#64f1cd':'#fff';c.fillRect(sim.p.x*6,sim.p.y*6,5,6);
   }
   const sent = $('sent'), dec = $('dec');
-  if (built) { sent.textContent = built.text.charAt(0).toUpperCase() + built.text.slice(1) + '.'; sent.classList.remove('empty'); dec.textContent = decree(built.rule)+' · '+ruleCost(built.rule)+' slot(s)'; }
+  if (built) { sent.textContent = built.text.charAt(0).toUpperCase() + built.text.slice(1) + '.'; sent.classList.remove('empty'); dec.textContent = decree(built.rule)+' · '+ruleCost(built.rule)+(ruleCost(built.rule)===1?' slot':' slots'); }
   else { sent.textContent = selS ? (selV?.needs === 'color' ? 'Pick a colour.' : 'Now pick what it does.') : 'Pick something, then pick what it does.'; sent.classList.add('empty'); dec.textContent = ''; }
+  $('enact').textContent=tr(writing?'Preview':'Enact');
   if(writing)sent.textContent='Write or speak one law.';
   ($('enact') as HTMLButtonElement).disabled = writing ? !($('lawIn') as HTMLInputElement).value.trim() || used()>=slots() : !built||used()+ruleCost(built.rule)>slots();
-  $('write').hidden = !writing; $('toggleWrite').textContent = writing ? 'Use the picker' : 'Write my own';
+  $('write').hidden = !writing;
+  $('sent').parentElement!.parentElement!.before($('write')); $('toggleWrite').textContent = tr(writing ? 'Use the picker' : 'Write my own');
   if (!speech.available) $('mic').hidden = true;
   renderSlots(); renderHints($('bHints')); ($('bHint') as HTMLButtonElement).hidden = daily || (save.hints[lvl.id] || 0) >= lvl.hints.length;
 }
@@ -328,17 +343,24 @@ $('btnLaw').onclick = () => { sfx('click'); openBuilder(); };
 $('bClose').onclick = () => closeBuilder();
 $('bHint').onclick = () => moreHint();
 $('toggleWrite').onclick = () => { writing = !writing; renderBuilder(); if (writing) setTimeout(() => ($('lawIn') as HTMLInputElement).focus(), 50); };
-($('lawIn') as HTMLInputElement).addEventListener('input', () => { ($('enact') as HTMLButtonElement).disabled = !($('lawIn') as HTMLInputElement).value.trim() || used() >= slots(); });
+($('lawIn') as HTMLInputElement).addEventListener('input', () => {compiled=undefined;reviewed='';$('enact').textContent=tr('Preview');$('sent').textContent='Write or speak one law.';$('dec').textContent=''; ($('enact') as HTMLButtonElement).disabled = !($('lawIn') as HTMLInputElement).value.trim() || used() >= slots(); });
 ($('lawIn') as HTMLInputElement).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('enact').click(); } });
 $('enact').onclick = async () => {
   const typed = ($('lawIn') as HTMLInputElement).value.trim();
   if (writing && typed) {
-    if (busy) return; busy = true; msg('Reading your law...');
+    if (busy) return;
+    if(compiled&&'rule' in compiled&&reviewed===typed){
+      if(enactRule(typed,compiled.rule,compiled.decree,compiled.src))($('lawIn') as HTMLInputElement).value='';
+      return;
+    }
+    busy = true; msg('Reading your law...');
     const ticket=revision;
     let res; try { res = await compileLaw(typed); } finally { busy = false; }
     if(ticket!==revision||!writing||typed!==($('lawIn') as HTMLInputElement).value.trim())return;
     if (!('rule' in res)) { msg((res.why ? res.why + ' ' : '') + (ERRORS[res.error] || ERRORS.unknown) + ' Try the picker.', true); sfx('error'); return; }
-    if (enactRule(typed, res.rule, res.decree, res.src)) ($('lawIn') as HTMLInputElement).value = '';
+    compiled=res;reviewed=typed;msg('');
+    $('sent').textContent=res.decree;$('dec').textContent=ruleCost(res.rule)+' of '+(slots()-used())+' available slots';
+    $('enact').textContent=tr('Enact');
     return;
   }
   if (!selS || !selV) return;
@@ -356,10 +378,10 @@ cv.addEventListener('pointerdown', e => {
 let micOn = false;
 function stopMic() { micOn = false; $('mic').classList.remove('on'); speech.stop(); }
 $('mic').onclick = () => {
-  if (micOn) { stopMic(); return; }
+  compiled=undefined;$('enact').textContent=tr('Preview');if (micOn) { stopMic(); return; }
   micOn = true; $('mic').classList.add('on'); msg('Listening...');
   const inp = $('lawIn') as HTMLInputElement;
-  speech.start((t, final) => { inp.value = t; ($('enact') as HTMLButtonElement).disabled = !t.trim(); if (final) { stopMic(); msg('Heard: "' + t + '". Press Enact.'); } }, () => { if (micOn) stopMic(); });
+  speech.start((t, final) => { inp.value = t; ($('enact') as HTMLButtonElement).disabled = !t.trim(); if (final) { stopMic(); msg('Heard: "' + t + '". Press Preview.'); } }, () => { if (micOn) stopMic(); });
 };
 
 /* ================= pause ================= */
@@ -375,7 +397,7 @@ $('pResume').onclick = resume;
 $('pHint').onclick = () => moreHint();
 $('pRestart').onclick = () => { sim.reset(); hud(); resume(); };
 $('pClear').onclick = () => { laws = []; sim.setLaws([], false); sim.reset(); setLayers(0); hud(); resume(); };
-$('pQuit').onclick = () => { $('pause').hidden = true; if(lvl.id==='lab')openLab();else if(daily)show('title');else{renderLevels(lvl.world);show('levels')} };
+$('pQuit').onclick = () => { $('pause').hidden = true; if(duel())club();else if(lvl.id==='lab')openLab();else if(daily)show('title');else{renderLevels(lvl.world);show('levels')} };
 document.addEventListener('visibilitychange', () => { if (document.hidden && current === 'game' && $('result').hidden && $('builder').hidden) openPause(); });
 
 /* ================= win ================= */
@@ -396,7 +418,8 @@ function win() {
     const d = dayKey, prev = save.daily.results[d];
     if (!prev || c < prev.laws || (c===prev.laws&&playMs<prev.ms)) save.daily.results[d] = { laws: c, words, ms: Math.round(playMs) };
     if (save.daily.last < d) { const y = new Date(d+'T12:00:00'); y.setDate(y.getDate() - 1); save.daily.streak = save.daily.last === localDay(y) ? save.daily.streak + 1 : 1; save.daily.last = d; }
-  } else if(lab){prove()}
+  } else if(duel()){void finish().catch(()=>toastMsg('Result not sent. Check connection.'))}
+  else if(lab){prove()}
   else if(boss){save.medals[lvl.id]=true}
   else {
     if(medal)save.medals[lvl.id]=true;
@@ -411,12 +434,14 @@ function win() {
     const found = (save.sols[lvl.id] || []).length;
     $('rText').textContent = daily ? `${(playMs / 1000).toFixed(1)}s · streak ${save.daily.streak}` :
       (fresh ? `New solution. You have found ${found} for this level` : 'You have found this solution before') + (n > m ? `. It can be done with ${m}.` : '. Others exist.');
-    if(lab){$('rTitle').textContent='Design solved';$('rText').textContent='Your level code is ready to share.'}
+    if(duel()){$('rTitle').textContent='Course complete';$('rText').textContent=outcome()}
+    else if(lab){$('rTitle').textContent='Design solved';$('rText').textContent='Your level code is ready to share.'}
     else if(boss){$('rTitle').textContent=bosses[lvl.world-1]+' defeated';$('rText').textContent=finalWords[lvl.world-1]}
     else if(!daily)$('rText').textContent=(fresh?'New solution! ':'')+found+' discovered · '+(c<=m?'★ ':'☆ ')+m+' slot target · '+(medal?'◆ ':'◇ ')+trial(lvl);
-    $('rMenu').textContent=lab?'Edit':daily?'Home':'Levels';
+    $('rAgain').hidden=duel();$('rShare').hidden=duel();
+    $('rMenu').textContent=tr(duel()?'Arcade':lab?'Edit':daily?'Home':'Levels');
     const ol = $('rLaws'); ol.innerHTML = ''; laws.forEach(l => ol.append(el('li', '', l.text)));
-    ($('rNext') as HTMLButtonElement).hidden = lab || boss || daily || !ALL_LEVELS[ALL_LEVELS.indexOf(lvl) + 1];
+    ($('rNext') as HTMLButtonElement).hidden = duel() || lab || boss || daily || !ALL_LEVELS[ALL_LEVELS.indexOf(lvl) + 1];
     $('result').hidden = false;
   }, 650);
 }
@@ -427,7 +452,7 @@ $('rNext').onclick = () => {
   startLevel(n);
 };
 $('rAgain').onclick = () => startLevel(lvl,daily);
-$('rMenu').onclick = () => { $('result').hidden = true; if(lvl.id==='lab')openLab();else if(daily)show('title');else{renderLevels(lvl.world);show('levels')} };
+$('rMenu').onclick = () => { $('result').hidden = true; if(duel())club();else if(lvl.id==='lab')openLab();else if(daily)show('title');else{renderLevels(lvl.world);show('levels')} };
 $('rShare').onclick = async () => {
   const t = lvl.id==='lab'?encode(draft):daily ? `AXIOM Daily ${dayKey}: solved with ${laws.length} law${laws.length === 1 ? '' : 's'} in ${(playMs / 1000).toFixed(1)}s. Can you do it with fewer?`
     : `AXIOM ${lvl.id} "${lvl.name}" solved with ${laws.length} law${laws.length === 1 ? '' : 's'}:\n${laws.map((l, i) => ROMAN[i] + '. ' + l.text).join('\n')}`;
@@ -467,32 +492,48 @@ function renderCodex() {
 }
 function renderSettings() {
   const l = $('setList'); l.innerHTML = '';
+  const languages=block(l,'','div','set px');
+  block(languages,'Language','span');
+  for(const [id,label] of [['en','English'],['fr','Français'],['ar','العربية']]){
+    button(languages,label,()=>{save.settings.language=id;persist(true);language();renderSettings()},id===save.settings.language?'go':'');
+  }
   const tog = (label: string, key: keyof typeof save.settings, after?: () => void) => {
-    const r = el('div', 'set px'); r.append(el('span', '', label));
+    const r = el('div', 'set px'); r.append(el('span', '', tr(label)));
     const t = el('button', 'tog'); t.setAttribute('role', 'switch'); t.setAttribute('aria-checked', String(save.settings[key])); t.setAttribute('aria-label', label);
     t.onclick = () => { (save.settings as any)[key] = !save.settings[key]; t.setAttribute('aria-checked', String(save.settings[key])); persist(); after && after(); sfx('click'); };
     r.append(t); l.append(r);
   };
   tog('Sound effects', 'sfx'); tog('Music', 'music', applyMusicSetting); tog('Haptics', 'haptics');
   tog('Left-handed controls','leftHanded');tog('Raise controls','highPad');
+  tog('Local error counts','diagnostics');
   tog('Reduce motion', 'reduced'); tog('Large touch controls', 'bigControls', () => document.body.classList.toggle('big', save.settings.bigControls));
-  const act = (label: string, btn: string, f: () => void) => { const r = el('div', 'set px'); r.append(el('span', '', label)); const b = el('button', 'b', btn); b.onclick = f; r.append(b); l.append(r); };
-  act('Purchases', 'Restore', async () => { const r = await restorePurchases(); if (r.ok && r.full) { save.full = true; persist(true); toastMsg('Full Constitution restored.'); } else toastMsg(r.error === 'web' ? 'Purchases work in the app.' : 'No purchase found.'); });
+  const act = (label: string, btn: string, f: () => void) => { const r = el('div', 'set px'); r.append(el('span', '', tr(label))); const b = el('button', 'b', tr(btn)); b.onclick = f; r.append(b); l.append(r); };
+  act('Local gameplay report','View',()=>{
+    const root=extra('Local report');
+    const box=block(root,'','div','sheet');
+    block(box,save.stats.solves+' solves · '+save.stats.laws+' laws · '+save.stats.deaths+' deaths');
+    block(box,'Counts stay on this device. No typed laws or account data are recorded in diagnostics.');
+    for(const [name,count] of Object.entries(save.errors))block(box,name+' · '+count);
+  });
+  act('Purchases', 'Restore', async () => { const r = await restorePurchases(); if (r.ok && (r.full||r.prism)) { grant(r); toastMsg('Purchases restored.'); } else toastMsg(r.error === 'web' ? 'Purchases work in the app.' : 'No purchase found.'); });
   let armed = false;
   act('Erase all progress', 'Erase', () => { if (!armed) { armed = true; toastMsg('Tap Erase again to confirm.'); setTimeout(() => armed = false, 4000); return; } resetProgress(); toastMsg('Progress erased.'); armed = false; });
   $('setVer').textContent = `AXIOM ${config.version} · ${config.platform} · ${ALL_LEVELS.length} levels`;
+}
+function grant(r:{full?:boolean;prism?:boolean}){
+  save.full=!!r.full;save.prism=!!r.prism;persist(true);
 }
 ($('uBuy') as HTMLButtonElement).textContent = 'Unlock ' + config.priceLabel;
 $('uBuy').onclick = async () => {
   $('uMsg').textContent = 'Opening the store...';
   if (config.devUnlock) { save.full = true; persist(true); $('uMsg').textContent = 'Unlocked (test build).'; setTimeout(() => show('worlds'), 700); return; }
   const r = await purchase();
-  if (r.ok && r.full) { save.full = true; persist(true); $('uMsg').textContent = 'Thank you. Every world is open.'; sfx('win'); setTimeout(() => show('worlds'), 900); }
+  if (r.ok && r.full) { grant(r); $('uMsg').textContent = 'Thank you. Every world is open.'; sfx('win'); setTimeout(() => show('worlds'), 900); }
   else if (r.error === 'web') $('uMsg').textContent = 'Purchases are available in the app.';
   else if (r.error === 'dev') { save.full = true; persist(true); $('uMsg').textContent = 'Unlocked (test build).'; setTimeout(() => show('worlds'), 700); }
   else $('uMsg').textContent = r.error === 'cancelled' ? 'Purchase cancelled.' : 'The purchase did not go through. You were not charged.';
 };
-$('uRestore').onclick = async () => { const r = await restorePurchases(); if (r.ok && r.full) { save.full = true; persist(true); $('uMsg').textContent = 'Restored.'; } else $('uMsg').textContent = r.error === 'web' ? 'Purchases are available in the app.' : 'No previous purchase found.'; };
+$('uRestore').onclick = async () => { const r = await restorePurchases(); if (r.ok && (r.full||r.prism)) { grant(r); $('uMsg').textContent = 'Restored.'; } else $('uMsg').textContent = r.error === 'web' ? 'Purchases are available in the app.' : 'No previous purchase found.'; };
 on('entitlement', m => { if (m.full) { save.full = true; persist(true); } });
 on('back', () => {
   if (current === 'game') {
@@ -509,7 +550,7 @@ function toastMsg(t: string, ms = 2200) {
 }
 
 function extra(title:string){
-  show('extra');$('extraTitle').textContent=title;$('extra').replaceChildren();$('s-extra').scrollTop=0;
+  show('extra');$('extraTitle').textContent=tr(title);$('extra').replaceChildren();$('s-extra').scrollTop=0;
   return $('extra');
 }
 function openLab(){workshop(extra('Workshop'),startLevel,code=>club(code))}
@@ -527,7 +568,7 @@ function club(code?:string){
   const suits=block(panel,'','div','row');
   const choices:[string,boolean,string][]=[
     ['Ember',true,''],['Tide',solves>=5,'5 rooms'],['Solar',alts>=3,'3 alternatives'],
-    ['Nova',wins>=1,'1 boss'],['Mint',Object.keys(save.daily.results).length>=3,'3 dailies']
+    ['Nova',wins>=1,'1 boss'],['Mint',Object.keys(save.daily.results).length>=3,'3 dailies'],['Prism',save.prism,'premium']
   ];
   choices.forEach(([name,ok,req],i)=>{
     button(suits,ok?name:name+' · '+req,()=>{save.suit=i;persist(true);club(code)},save.suit===i?'chosen':'').disabled=!ok;
@@ -536,9 +577,27 @@ function club(code?:string){
   button(row,'Daily challenge',startDaily,'go');
   button(row,'Build a level',openLab);
   button(row,'Worlds',()=>show('worlds'));
+  for(const [sku,label] of [['axiom_prism','Prism suit'],['axiom_supporter','Supporter · all worlds + Prism']]){
+    const price=config.prices?.[sku];
+    if(price&&!save.prism&&(sku!=='axiom_supporter'||!save.full)){
+      const buy=button(row,label+' · '+price,async()=>{
+        buy.disabled=true;const r=await purchase(sku);buy.disabled=false;
+        if(r.ok&&r.prism){grant(r);if(buy.isConnected)club(code)}
+        else if(r.error!=='cancelled')toastMsg('Unable to confirm purchase. Try Restore in Settings.');
+      });
+    }
+  }
   if(code)block(panel,'Your proof is saved. Share the level code from Workshop.');
+  online(root,code,startLevel,openLab,()=>club(code));
 }
 
+function recordError(kind:string){
+  if(!save.settings.diagnostics)return;
+  const key=(current==='game'?lvl?.id:current)+' '+kind;
+  save.errors[key]=(save.errors[key]||0)+1;persist();
+}
+window.addEventListener('error',()=>recordError('error'));
+window.addEventListener('unhandledrejection',()=>recordError('rejection'));
 /* ================= boot ================= */
 (window as any).__axiom = { ALL_LEVELS, startLevel: (id: string) => startLevel(ALL_LEVELS.find(l => l.id === id)!), get sim() { return sim; }, get laws() { return laws; }, save, show, openBuilder };
 show('title');

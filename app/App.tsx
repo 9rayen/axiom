@@ -14,8 +14,12 @@ import { GAME_HTML } from './src/gameHtml';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const SAVE_KEY = 'axiom-save-v1';
-const ENTITLEMENT = 'full';
+const products = ['axiom_full_constitution','axiom_prism','axiom_supporter'];
+const owns = (active:Record<string,unknown>) => ({
+  full: !!active.full || !!active.supporter, prism: !!active.prism || !!active.supporter
+});
 const env = {
+  onlineUrl: process.env.EXPO_PUBLIC_ONLINE_URL ?? '',
   compileUrl: process.env.EXPO_PUBLIC_COMPILE_URL ?? '',
   anonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
   rcIos: process.env.EXPO_PUBLIC_RC_IOS_KEY ?? '',
@@ -27,7 +31,7 @@ const rcKey = Platform.OS === 'ios' ? env.rcIos : env.rcAndroid;
 export default function App() {
   const web = useRef<{ injectJavaScript(js: string): void } | null>(null);
   const [boot, setBoot] = useState<string | null>(null);
-  const pkg = useRef<PurchasesPackage | null>(null);
+  const packages = useRef<Record<string,PurchasesPackage>>({});
 
   const post = useCallback((msg: object) => {
     web.current?.injectJavaScript(`window.__axiomNative && window.__axiomNative(${JSON.stringify(msg)}); true;`);
@@ -39,27 +43,36 @@ export default function App() {
       ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(() => {});
       let saved: string | null = null;
       try { saved = await AsyncStorage.getItem(SAVE_KEY); } catch { /* first run */ }
-      let price = '$4.99', full = false;
+      let price = '', full = false, prism=false, checked=false;
+      const prices:Record<string,string>={};
       if (rcKey) {
         try {
           Purchases.configure({ apiKey: rcKey });
           const info = await Purchases.getCustomerInfo();
-          full = !!info.entitlements.active[ENTITLEMENT];
+          ({full,prism}=owns(info.entitlements.active));checked=true;
           const offerings = await Purchases.getOfferings();
-          const p = offerings.current?.availablePackages[0];
-          if (p) { pkg.current = p; price = p.product.priceString; }
+          for(const item of offerings.current?.availablePackages||[]){
+            const sku=item.product.identifier.split(':')[0];
+            if(products.includes(sku)){packages.current[sku]=item;prices[sku]=item.product.priceString}
+          }
+          price=prices.axiom_full_constitution||'';
         } catch { /* store unavailable: keep defaults */ }
       }
-      if (full && saved) { try { const s = JSON.parse(saved); s.full = true; saved = JSON.stringify(s); } catch { /* keep */ } }
+      if (checked || env.devUnlock===false && !rcKey) {
+        try {
+          const s = saved ? JSON.parse(saved) : {v:1};
+          s.full=checked && full;s.prism=checked && prism; saved=JSON.stringify(s);
+        } catch { saved=JSON.stringify({v:1,full,prism}) }
+      }
       const boot = {
         save: saved ?? undefined,
         config: {
-          compileUrl: env.compileUrl, anonKey: env.anonKey, platform: Platform.OS, version: '1.0.0',
-          priceLabel: price, devUnlock: env.devUnlock && !rcKey
+          onlineUrl:env.onlineUrl, compileUrl: env.compileUrl, anonKey: env.anonKey, platform: Platform.OS, version: '2.0.0',
+          prices,priceLabel: price || (env.devUnlock&&!rcKey?'Test':'in store'), devUnlock: env.devUnlock && !rcKey
         }
       };
       setBoot(`window.AXIOM_BOOT = ${JSON.stringify(boot).replace(/</g, '\\u003c')}; true;`);
-      if (full) setTimeout(() => post({ type: 'entitlement', full: true }), 1500);
+      // Entitlement is part of boot so it survives slow WebView startup.
     })();
   }, [post]);
 
@@ -91,15 +104,16 @@ export default function App() {
         try { const r = await Share.share({ message: String(m.text) }); reply({ ok: r.action !== Share.dismissedAction }); } catch { reply({ ok: false }); }
         break;
       case 'purchase':
-        if (!rcKey || !pkg.current) { reply(env.devUnlock ? { ok: false, error: 'dev' } : { ok: false, error: 'unavailable' }); break; }
+        const item=packages.current[products.includes(m.product)?m.product:'axiom_full_constitution'];
+        if (!rcKey || !item) { reply(env.devUnlock ? { ok: false, error: 'dev' } : { ok: false, error: 'unavailable' }); break; }
         try {
-          const r = await Purchases.purchasePackage(pkg.current);
-          reply({ ok: true, full: !!r.customerInfo.entitlements.active[ENTITLEMENT] });
+          const r = await Purchases.purchasePackage(item);
+          reply({ ok: true, ...owns(r.customerInfo.entitlements.active) });
         } catch (err: any) { reply({ ok: false, error: err?.userCancelled ? 'cancelled' : 'failed' }); }
         break;
       case 'restore':
         if (!rcKey) { reply({ ok: false, error: env.devUnlock ? 'dev' : 'unavailable' }); break; }
-        try { const info = await Purchases.restorePurchases(); reply({ ok: true, full: !!info.entitlements.active[ENTITLEMENT] }); }
+        try { const info = await Purchases.restorePurchases(); reply({ ok: true, ...owns(info.entitlements.active) }); }
         catch { reply({ ok: false, error: 'failed' }); }
         break;
       case 'speech':
@@ -121,8 +135,7 @@ export default function App() {
         ref={web as any}
         style={styles.root}
         originWhitelist={['*']}
-        source={{ html: GAME_HTML, baseUrl: 'https://axiom.app/' }}
-        injectedJavaScriptBeforeContentLoaded={boot}
+        source={{ html: GAME_HTML.replace('<head>',()=>'<head><script>'+boot+'</script>'), baseUrl: 'https://axiom.app/' }}
         onMessage={onMessage}
         onLoadEnd={() => SplashScreen.hideAsync().catch(() => {})}
         javaScriptEnabled
@@ -139,7 +152,7 @@ export default function App() {
         textZoom={100}
         automaticallyAdjustContentInsets={false}
         contentInsetAdjustmentBehavior="never"
-        onShouldStartLoadWithRequest={(r: { url: string }) => r.url.startsWith('https://axiom.app') || r.url === 'about:blank'}
+        onShouldStartLoadWithRequest={(r: { url: string }) => r.url.startsWith('https://axiom.app/') || r.url === 'about:blank'}
       />
     </View>
   );

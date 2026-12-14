@@ -48,3 +48,43 @@ body.highpad .pad{bottom:calc(18vh + var(--sb))}
   .menu{gap:9px}
 }
 @media(max-width:620px){.editor{grid-template-columns:1fr}#tools{max-height:none}#chapter{flex-wrap:wrap}}
+
+#s-title .logo{color:#fff4da}
+#s-title .menu .b:not(.go){background:linear-gradient(110deg,#263759,#202544)}
+#s-title .menu .b:hover,.b:focus-visible{filter:brightness(1.25)}
+#s-title .menu .go{color:#241631;background:linear-gradient(110deg,#ffce78,#ff825e)}
+#s-title .meta{color:#c1d0ee}
+#s-extra .top{margin-bottom:4px}
+#extra .editor .actions{margin-top:0;gap:5px}
+#extra .editor .actions button{padding:5px 8px;font-size:14px}
+#board{display:block;width:min(100%,calc((100dvh - 162px)*1.714));min-width:235px;margin:auto}
+#s-levels .lv{aspect-ratio:auto;min-height:clamp(70px,20vh,132px);gap:1px}
+#s-levels .lgrid{margin:auto}
+#chapter{margin:12px auto;font-size:16px;padding:9px 14px}
+#s-levels .top{max-width:820px;margin:0 auto 8px}
+.bill h3 .link{font-family:var(--body);font-size:15px}
+.bill .chip.sel,.stampb{color:#241631;background:#ff9471}
+#builder .bill{scroll-padding-bottom:98px}
+#builder .bill .say{border-top:2px solid #bba98b}
+#builder .bill .lab{color:#665875}
+#builder .bill .x{position:sticky;top:0;z-index:3}
+@media(max-height:430px){
+  #s-extra,#s-levels{padding-top:calc(6px + var(--st))}
+  #chapter{font-size:14px}
+  #extra .editor p{font-size:14px;margin:4px}
+  #builder .bill h3{font-size:16px}
+  #builder .chips{gap:5px;padding-bottom:4px}
+  #builder .chip{font-size:14px;min-height:34px;padding:4px 7px}
+  #builder .chip img{width:21px;height:21px}
+  #builder .bill .say{margin-top:4px}
+  #preview{max-width:94px}
+}
+[hidden]{display:none!important}
+#extra .sheet+.sheet{margin-top:15px}
+#match{max-width:98vw;white-space:normal;text-align:center;width:max-content}
+#match button:disabled{opacity:.55}
+
+:lang(ar) button,:lang(ar) .tag,:lang(ar) h2,:lang(ar) .lab{font-family:Tahoma,Arial,sans-serif;letter-spacing:0;unicode-bidi:plaintext}
+#pause .menu{grid-template-columns:1fr}
+#pause .menu .b{font-size:15px}
+#pause .menu .b:nth-child(n){grid-column:1}
