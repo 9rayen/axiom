@@ -15,11 +15,12 @@ export interface Save {
   medals: Record<string,boolean>;
   drafts: string[];
   proofs: string[];
+  times:Record<string,number>;
   suit: number; prism:boolean; errors:Record<string,number>;
   onboarded: boolean;
 }
 const fresh = (): Save => ({
-  v: 1, medals: {}, drafts: [], proofs: [], suit: 0, prism:false, errors:{}, best: {}, sols: {}, hints: {}, codex: {},
+  v: 1, times:{},medals: {}, drafts: [], proofs: [], suit: 0, prism:false, errors:{}, best: {}, sols: {}, hints: {}, codex: {},
   settings: { sfx: true, music: true, haptics: true, reduced: false, bigControls: false, leftHanded:false, highPad:false, diagnostics:false, language:"en" },
   full: false, daily: { last: '', streak: 0, results: {} }, stats: { laws: 0, deaths: 0, solves: 0 }, onboarded: false
 });

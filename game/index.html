@@ -174,7 +174,7 @@ body.big{--pb:82px}
 
 <section class="screen" id="s-title">
   <div>
-    <div class="edition">◆ &nbsp; THE LAST LAW &nbsp; ◆</div><h1 class="logo">AXIOM<i>.</i></h1>
+    <h1 class="logo">AXIOM</h1><div class="edition">THE LAST LAW</div>
     <p class="tag">Physics is a draft. Rewrite it.</p>
     <p class="meta" id="tMeta"></p>
   </div>
@@ -204,13 +204,13 @@ body.big{--pb:82px}
   <div class="stage" id="stage"><canvas id="cv" aria-label="Game world"></canvas></div>
   <div class="hud">
     <button class="b" id="btnPause" aria-label="Pause">II</button>
-    <div id="hudName"></div>
+    <button class="b" id="rewind" aria-label="Rewind two seconds" title="Rewind · Q">↶ 2s</button><div id="hudName"></div>
     <div id="slotsHud" aria-label="Law slots"></div>
     <button class="b go" id="btnLaw">New law</button>
   </div>
   <div id="match" hidden></div><div id="decree" hidden></div>
   <div id="pick" hidden>Tap something in the world</div>
-  <div id="banner"><b></b><span></span></div>
+  <div id="guide" hidden></div><div id="banner"><b></b><span></span></div>
   <div id="toast"></div>
   <div id="grav"></div>
   <div class="pad left"><button class="b" data-k="L" aria-label="Left"><span class="arrow l"></span></button><button class="b" data-k="R" aria-label="Right"><span class="arrow r"></span></button></div>
@@ -254,13 +254,17 @@ body.big{--pb:82px}
     </div>
   </div></div>
 
+  <div id="cinema" hidden>
+    <span id="caption"></span><button id="endReplay" class="b">Done</button>
+    <progress id="timeline" value="0" max="1"></progress>
+  </div>
   <div class="overlay" id="result" hidden><div class="result">
-    <div class="seal">RATIFIED</div>
+    <div class="seal">RATIFIED</div><div id="timeScore"></div>
     <div class="stars" id="rStars"></div>
     <h3 id="rTitle"></h3>
     <p id="rText" style="margin:6px 0 0;color:#5d4f68"></p>
     <ol id="rLaws"></ol>
-    <div class="row"><button class="b go" id="rNext">Next</button><button class="b" id="rShare">Share</button><button class="b" id="rAgain">Another way</button><button class="b" id="rMenu">Levels</button></div>
+    <div class="row"><button class="b go" id="rNext">Next</button><button class="b" id="replay">Replay</button><button class="b" id="rShare">Share</button><button class="b" id="rAgain">Another way</button><button class="b" id="rMenu">Levels</button></div>
   </div></div>
 </section>
 

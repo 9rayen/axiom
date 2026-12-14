@@ -29,6 +29,7 @@ function noise(dur: number, vol: number, lp = 1200) {
 }
 export function sfx(name: string) {
   switch (name) {
+    case 'rewind': env(1100,.38,'sine',.10,.2); env(730,.26,'triangle',.05,.25);break;
     case 'jump': env(392, 0.12, 'triangle', 0.05, 1.5); break;
     case 'land': noise(0.05, 0.06, 400); break;
     case 'bounce': env(220, 0.25, 'sine', 0.12, 3); break;

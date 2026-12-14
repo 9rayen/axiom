@@ -35,42 +35,54 @@ export function earned(l:Level, flipped:boolean, deaths:number) {
 // Optional duels are separate from the original maps and save keys.
 export function arena(w:number):Level {
   const g=room(), i=w-1;
-  const patterns=[
-    ['S'],['B'],['R'],['F','B'],['W','B'],['H','Y'],['T','R'],['F','B','R']
-  ][i];
-  const answers:Record<string,string>={S:'spikes are harmless',B:'crystal is passable',R:'lava is harmless',
-    F:'fire is harmless',W:'water is harmless',H:'gates are passable',Y:'drones are harmless',T:'wood is passable'};
-  const curses:Record<string,string>={S:'spikes are deadly',B:'crystal is solid',R:'lava is deadly',
-    F:'fire is deadly',W:'water is deadly',H:'gates are solid',Y:'drones are deadly',T:'wood is solid'};
-  const keys=patterns.map(k=>answers[k]);
-  patterns.forEach((tile,j)=>{
-    const x=[7,14,18][j];
-    if(tile==='Y'){g[12][x]='Y';g[12][x+4]='Y';return}
-    rect(g,x,1,x+1,12,tile);
-    for(let y=2;y<11;y+=3)g[y][x+1]='.';
-  });
-  if(w===1)rect(g,10,12,19,12,'S');
-  if(w===2)for(let x=11;x<=18;x+=3)rect(g,x,5,x,12,'B');
-  if(w===3)rect(g,12,10,17,12,'R');
-  if(w===4)rect(g,9,1,13,8,'F');
-  if(w===5)rect(g,10,10,13,12,'W');
-  if(w===6)rect(g,10,1,20,11,'#');
-  if(w===7)rect(g,10,12,13,12,'R');
-  g[12][2]='P';g[12][21]='G';
-  const decrees=patterns.map((k,j)=>decreeAt(.35+j*1.15,curses[k]));
-  if(w===5)decrees.push(decreeAt(2,'time is slow'));
-  if(w===7)decrees.push(decreeAt(2,'gravity is strong'));
+  const scenes=[
+    {text:'Climb the broken stair. The Guardian will weaken your jump.',keys:['I jump twice as high'],orders:[[1,'I jump lower']]},
+    {text:'The Giant has buried the ring inside glass. Find a path through.',keys:['crystal is passable'],orders:[[1,'crystal is solid']]},
+    {text:'The sea is rising. Let it carry you to the ring.',keys:['lava is harmless','lava is solid'],orders:[[2,'lava is deadly']]},
+    {text:'The floor is a trap. Trace the arch along the ceiling.',keys:['the world is upside down','crystal is passable'],orders:[[1,'crystal is solid']]},
+    {text:'Beat the rising tide. Slow its clock and jump the broken track.',keys:['time is slow'],orders:[[1,'time is fast']]},
+    {text:'A crate is already inside the vault. Trade places with it.',keys:['I swap places with the crate when I jump'],orders:[[2,'gravity is strong']]},
+    {text:'The Judge condemns the floor and lowers your jump. Overrule both.',keys:['stone is harmless','I jump twice as high'],orders:[[.8,'stone is deadly'],[1.4,'I jump lower']]},
+    {text:'Ride the final tide through the crown of flame.',keys:['lava is harmless','lava is solid','fire is harmless'],orders:[[1,'lava is deadly'],[3,'fire is deadly'],[4,'gravity is strong']]}
+  ];
+  const {text,keys,orders}=scenes[i];
+  let flood:Level['flood'];
+  const wall=(x:number,y:number,to:number,ch='#')=>rect(g,x,y,to,12,ch);
+  g[12][2]='P';
+  switch(w){
+    case 1:
+      wall(8,9,13);wall(14,5,22);g[4][20]='G';break;
+    case 2:
+      wall(6,1,8,'B');wall(12,11,22);rect(g,15,1,17,10,'B');
+      rect(g,18,6,22,7,'B');rect(g,20,1,22,10,'B');g[10][21]='G';break;
+    case 3:
+      flood={delay:1,rate:1.45,stop:4};
+      rect(g,8,7,10,12,'#');rect(g,14,6,16,12,'#');g[3][20]='G';break;
+    case 4:
+      wall(6,7,21,'S');wall(10,1,12,'B');rect(g,16,3,22,4,'#');g[1][21]='G';break;
+    case 5:
+      flood={delay:1.05,rate:3.4,stop:2};
+      wall(8,12,10);wall(16,12,22);g[11][21]='G';break;
+    case 6:
+      wall(7,1,9);rect(g,10,7,22,8,'#');g[12][12]='C';g[12][20]='G';
+      break;
+    case 7:
+      wall(7,9,11);wall(15,8,22);g[7][20]='G';break;
+    case 8:
+      flood={delay:.8,rate:1.6,stop:3};
+      rect(g,8,1,9,8,'F');rect(g,16,1,17,3,'F');wall(16,4,22);g[2][20]='G';break;
+    default: throw Error('Unknown arena');
+  }
+  const decrees=orders.map(([at,law])=>decreeAt(Number(at),String(law)));
   return {world:w,index:13,id:'boss-'+w,name:bosses[i],map:g.map(r=>r.join('')),
-    text:'Break the seals before the room resets. Your laws survive.',
-    slots:keys.length,solutions:[keys],hints:keys,
-    decrees};
+    text,slots:keys.length,solutions:[keys],hints:[text,...keys],flood,decrees};
 }
 
 export const events=['Sprint','No flips','Fading laws','Judge','Mystery','Material only','Free choice'];
 export function eventFor(date:string){
   return /^\d{4}-\d\d-\d\d$/.test(date)?events[new Date(date+'T12:00:00Z').getUTCDay()]:'Free choice';
 }
-// A continuous floor and full-height seals leave a walkable route with the listed laws.
+// Seals, roof, stairs and orientation share the same date seed.
 export function dailyLevel(date:string):Level {
   let seed=17;
   for(const c of date)seed=(Math.imul(31,seed)+c.charCodeAt(0))>>>0;
@@ -83,9 +95,14 @@ export function dailyLevel(date:string):Level {
     rect(g,x,1,x+pick(2),12,tile); keys.push(law);
   }
   for(let x=3;x<21;x++)if(g[1][x]==='.')rect(g,x,1,x,1+pick(6),'#');
-  const reverse=pick(2);g[12][reverse?21:2]='P';g[12][reverse?2:21]='G';
+  // A changing staircase after the seals requires a jump on every route.
+  // Keep the supporting tiles independent of the generated material laws.
+  const step=17+pick(3), height=1+pick(2);
+  rect(g,step,13-height,22,12,'#');
+  g[12][2]='P';g[12-height][21]='G';
+  if(pick(2))for(const row of g)row.reverse();
   const event=eventFor(date);
-  const decree=event==='Judge'?'gravity is strong':event==='Mystery'?['I jump lower','gravity is weak','gravity is strong'][pick(3)]:null;
+  const decree=event==='Judge'?'gravity is weak':event==='Mystery'?['I jump higher','gravity is weak','I can double jump'][pick(3)]:null;
   return {id:'daily-'+date,name:'Daily Axiom',index:0,world:1+pick(8),map:g.map(r=>r.join('')),
     slots:count,solutions:[keys],hints:[],decrees:decree?[decreeAt(1.5,decree)]:[],
     text:event+' · '+count+' slots. '+(event==='Fading laws'?'All laws expire together after five seconds.':event==='Sprint'?'Beat the eight-second reset.':'Cross the seals.')};

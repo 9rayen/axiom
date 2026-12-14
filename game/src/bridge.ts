@@ -15,7 +15,7 @@ declare global {
 
 const boot = window.AXIOM_BOOT || {};
 export const config: Config = {
-  compileUrl: '', anonKey: '', platform: 'web', version: '2.0.0', priceLabel: '$3.99', devUnlock: false,
+  compileUrl: '', anonKey: '', platform: 'web', version: '2.1.0', priceLabel: '$3.99', devUnlock: false,
   ...(boot.config || {})
 };
 export const native = !!window.ReactNativeWebView;

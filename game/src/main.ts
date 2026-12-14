@@ -1,7 +1,8 @@
 import '@fontsource/pixelify-sans/latin-400.css';
 import '@fontsource/pixelify-sans/latin-600.css';
 import '@fontsource/pixelify-sans/latin-700.css';
-import { Sim, Level, Rule, ruleKey, ruleCode, ruleCost, decree, DT, Color } from './engine/core';
+import { Sim, Snapshot, Level, Rule, ruleKey, ruleCode, ruleCost, decree, DT, Color } from './engine/core';
+import {cover,region,backdrop} from './scenery';
 import { tr, language } from './language';
 import { online, onlineStep, outcome, finish, disconnect, duel } from './arcade';
 import { style } from './pixel';
@@ -26,33 +27,20 @@ const dpr = () => Math.min(devicePixelRatio || 1, 2);
 
 /* ================= background scene (menus) ================= */
 const bgc = $('bg') as HTMLCanvasElement, bgx = bgc.getContext('2d')!;
-const DEMO: Level = {
-  id: 'demo', world: 1, index: 0, name: '', text: '', hints: [], solutions: [],
-  map: ['########################', '#......................#', '#......................#', '#......................#', '#......................#', '#......................#', '#......................#', '#......................#', '#......................#', '#......................#',
-    '#.............G........#', '#..........#####.......#', '#.P..........######....#', '########################']
-};
-let demo = new Sim(DEMO), demoFx = newFX(), bgWorld = 1, bgRaf = 0, bgT = 0, bgLast = 0, demoDir = 1;
-function bgSize() { bgc.width = Math.round(innerWidth * dpr()); bgc.height = Math.round(innerHeight * dpr()); }
-function bgFrame(now: number) {
-  if(now-bgLast<32){bgRaf=requestAnimationFrame(bgFrame);return}
-  const dt = save.settings.reduced?0:Math.min(0.05, (now - bgLast) / 1000); bgLast = now; bgT += dt;
-  for (let i = 0; i < Math.round(dt / DT); i++) {
-    const p = demo.p;
-    if (p.x > 20) demoDir = -1; if (p.x < 2) demoDir = 1;
-    demo.step({ left: demoDir < 0, right: demoDir > 0, jump: Math.floor(bgT * 1.3) % 3 === 0 });
-    demo.events.length = 0;
-    if (demo.status !== 'play') { demo = new Sim(DEMO); }
-  }
-  stepFX(demoFx, dt);
-  // world art fills the screen, the little demo plays along the bottom
+let bgWorld=1,bgRaf=0;
+function bgSize(){bgc.width=Math.round(innerWidth*dpr());bgc.height=Math.round(innerHeight*dpr())}
+function bgFrame(){
   const W = bgc.width, H = bgc.height, s = Math.max(W / BW, H / BH);
   bgx.imageSmoothingEnabled = false;
-  const img = current === 'title' ? renderWorld(demo, demoFx, bgT, 4) : background(bgWorld);
-  bgx.drawImage(img, (W - BW * s) / 2, current==='title'?H-BH*s:(H - BH * s) / 2, BW * s, BH * s);
-  bgx.fillStyle = current === 'title' ? 'rgba(13,10,20,.08)' : 'rgba(13,10,20,.45)'; bgx.fillRect(0, 0, W, H);
-  bgRaf = requestAnimationFrame(bgFrame);
+  if(current==='title'){
+    bgx.clearRect(0,0,W,H);
+  }else{
+    if(!backdrop(bgx,bgWorld,(W-BW*s)/2,(H-BH*s)/2,BW*s,BH*s))bgx.drawImage(background(bgWorld),0,0,W,H);
+    bgx.fillStyle='#060a1ec4';bgx.fillRect(0,0,W,H);
+  }
+
 }
-function startBg() { cancelAnimationFrame(bgRaf); bgSize(); bgLast = performance.now(); bgRaf = requestAnimationFrame(bgFrame); }
+function startBg() { cancelAnimationFrame(bgRaf); bgSize(); bgRaf = requestAnimationFrame(bgFrame); }
 
 /* ================= navigation ================= */
 let current = '', winTimer=0, introTimer=0, attemptDeaths=0, castUntil=0, revision=0, dayKey='', peak=0;
@@ -64,6 +52,7 @@ function show(name: string) {
   if(name!=='extra') $('extra').replaceChildren();
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + name));
   current = name;
+  document.body.classList.toggle('still',save.settings.reduced);
   if (name === 'game') { cancelAnimationFrame(bgRaf); bgc.style.display = 'none'; }
   else { stopLoop(); stopMusic(); bgc.style.display = 'block'; startBg(); }
   if (name === 'title') renderTitle();
@@ -73,11 +62,12 @@ function show(name: string) {
 }
 document.querySelectorAll<HTMLElement>('[data-back]').forEach(b => b.onclick = () => { sfx('click'); show(b.dataset.back!); });
 document.addEventListener('pointerdown', () => unlockAudio(), { passive: true });
-addEventListener('resize', () => { bgSize(); if (current === 'game') layout(); });
+addEventListener('resize', () => { if (current === 'game') layout(); else startBg(); });
 
 /* ================= title ================= */
 function renderTitle() {
   const done = Object.keys(save.best).length;
+  $('s-title').style.setProperty('--cover','url('+cover+')');
   language();$('tPlay').textContent = tr(done ? 'Continue' : 'Play');
   $('tMeta').textContent = done ? `${title()} · ${totalStars()} stars · ${done}/${ALL_LEVELS.length} levels` : `${ALL_LEVELS.length} levels · ${WORLDS.length} worlds`;
 }
@@ -87,25 +77,19 @@ $('tCodex').onclick = () => { sfx('click'); show('codex'); };
 $('tSettings').onclick = () => { sfx('click'); show('settings'); };
 
 /* ================= worlds and levels ================= */
-const postcards = new Map<number, string>();
-function postcard(n: number): string {
-  let u = postcards.get(n); if (u) return u;
-  const s = new Sim(WORLDS[n - 1].levels[0]); const src = renderWorld(s, newFX(), 0.4, n);
-  const c = document.createElement('canvas'); c.width = BW; c.height = BH; c.getContext('2d')!.drawImage(src, 0, 0);
-  u = c.toDataURL(); postcards.set(n, u); return u;
-}
 function renderWorlds() {
   $('wStars').textContent = totalStars() + ' stars';
   const g = $('wGrid'); g.innerHTML = '';
   for (const w of WORLDS) {
     const open = worldUnlocked(w.n), paid = worldOpenByPurchase(w.n);
     const c = el('button', 'card px');
-    const img = new Image(); img.src = postcard(w.n); img.alt = ''; img.style.cssText = 'display:block;width:100%;aspect-ratio:24/14;image-rendering:pixelated';
+    const img=el('div','postcard');region(img,w.n);
     c.append(img, el('span', 'tab', 'WORLD ' + w.n));
     const bd = el('div', 'bd'); bd.append(el('b', '', w.name), el('div', 'idea', w.idea));
     const solved = solvedIn(w.n), bar = el('div', 'bar'), fill = el('i'); fill.style.width = (solved / 12 * 100) + '%'; bar.append(fill);
     const meta = el('div', 'row'); meta.style.justifyContent = 'space-between'; meta.append(el('span', 'mut', `${solved}/12`), stars(Math.min(3, Math.floor(w.levels.reduce((a, l) => a + (save.best[l.id] || 0), 0) / 12)), 3));
     bd.append(bar, meta); c.append(bd);
+    if(!paid||!open)c.classList.add('muted-card');
     if (!paid) c.append(el('div', 'lk', 'Full Constitution'));
     else if (!open) c.append(el('div', 'lk', `Solve ${NEED_TO_OPEN} in World ${w.n - 1}`));
     c.onclick = () => {
@@ -129,6 +113,7 @@ function renderLevels(n: number) {
     const open = levelUnlocked(l.id), s = save.best[l.id] || 0;
     const c = el('button', 'b lv' + (s ? ' done' : '') + (open ? '' : ' locked'));
     c.append(el('span', 'n', String(l.index)), el('span', 'nm', open ? (save.medals[l.id]?'◆ ':'')+l.name : 'locked'), stars(s));
+    if(save.times[l.id])c.append(el('span','personal',(save.times[l.id]/1000).toFixed(2)+' s'));
     c.onclick = () => { sfx('click'); if (open) startLevel(l); else toastMsg('Solve an earlier level first.'); };
     g.append(c);
   }
@@ -145,17 +130,73 @@ function layout() {
   const flip=save.settings.leftHanded;
   document.body.classList.toggle('southpaw',flip);document.body.classList.toggle('highpad',save.settings.highPad);
   const safe=getComputedStyle(document.documentElement);
-  const padL = (isTouch ? flip?pb+30:pb*2+40 : 10)+(parseFloat(safe.getPropertyValue('--sl'))||0);
-  const padR = (isTouch ? flip?pb*2+40:pb+30 : 10)+(parseFloat(safe.getPropertyValue('--sr'))||0);
+  const padL = (isTouch ? flip?pb+16:pb*2+28 : 10)+(parseFloat(safe.getPropertyValue('--sl'))||0);
+  const padR = (isTouch ? flip?pb*2+28:pb+16 : 10)+(parseFloat(safe.getPropertyValue('--sr'))||0);
   const availW = Math.max(120,vw - padL - padR), availH = vh - 12, d = dpr();
-  let k = Math.floor(Math.min(availW * d / BW, availH * d / BH));   // whole-pixel scale keeps the art crisp
-  let wDev = BW * k, hDev = BH * k;
-  if (k < 1) { const f = Math.min(availW * d / BW, availH * d / BH); wDev = Math.round(BW * f); hDev = Math.round(BH * f); }
-  const w = wDev / d, h = hDev / d, st = $('stage');
+  const scale=Math.min(availW/BW,(availH-54)/BH);
+  const w=Math.floor(BW*scale),h=Math.floor(BH*scale),wDev=Math.round(w*d),hDev=Math.round(h*d),st=$('stage');
   st.style.width = w + 'px'; st.style.height = h + 'px'; st.style.left = (padL + availW / 2) + 'px';
-  cv.width = wDev; cv.height = hDev; st.style.top = '50%';
+  cv.width = wDev; cv.height = hDev; st.style.top = 'calc(50% + 23px)';
 }
 
+// Sample at 10 Hz, including the text and ordering of laws in force at that tick.
+type Past={frame:Snapshot; rules:typeof laws};
+const historyFrames:Past[]=[];
+const highlights:Past[]=[];
+let cinema:Sim|null=null, movieStart=0;
+const timeline=$('timeline') as HTMLProgressElement;
+function capture(){
+  if(duel()||sim.tick%6!==0)return;
+  highlights.push({frame:sim.snapshot(),rules:laws.slice()});
+  if(highlights.length>200)highlights.shift();
+}
+function exitReplay(){
+  cinema=null;$('cinema').hidden=true;$('result').hidden=false;
+  $('s-game').classList.remove('watching');
+}
+$('endReplay').onclick=exitReplay;
+$('replay').onclick=()=>{
+  if(!highlights.length||duel())return;
+  cinema=new Sim(lvl);movieStart=performance.now();
+  $('result').hidden=true;$('cinema').hidden=false;$('s-game').classList.add('watching');
+  $('banner').classList.remove('on');$('toast').classList.remove('on');
+};
+function screenReplay(now:number){
+  if(!cinema)return;
+  const i=Math.max(0,Math.floor((now-movieStart)/62.5));
+  if(i>=highlights.length+9){exitReplay();return}
+  const {frame:past,rules}=highlights[Math.min(i,highlights.length-1)];
+  cinema.restore(past,rules.map(l=>l.rule));
+  present(ctx,renderWorld(cinema,newFX(),past.t,lvl.world),0,true);
+  $('caption').textContent='REPLAY  •  '+(rules.map(l=>l.text).join(' + ')||'No laws');
+  timeline.value=Math.min(1,(i+1)/highlights.length);
+}
+let cooldown=0;
+function canRewind(){return !daily&&!duel()&&lvl.index!==13}
+function clearHistory(){
+  historyFrames.length=0;cooldown=0;
+  $('rewind').hidden=!canRewind();
+  ($('rewind') as HTMLButtonElement).disabled=true;
+}
+function rememberFrame(){
+  if(!canRewind()||sim.tick%12!==0||sim.status!=='play')return;
+  historyFrames.push({frame:sim.snapshot(),rules:laws.slice()});
+  if(historyFrames.length>21)historyFrames.shift();
+  ($('rewind') as HTMLButtonElement).disabled=historyFrames.length<4||playMs<cooldown;
+}
+function rewind(){
+  if(current!=='game'||!canRewind()||paused||sim.status==='won'||historyFrames.length<4||playMs<cooldown)return;
+  const past=historyFrames[0];
+  while(highlights.length&&highlights[highlights.length-1].frame.tick>=past.frame.tick)highlights.pop();
+  laws=past.rules;
+  sim.restore(past.frame,laws.map(l=>l.rule));sim.events.length=0;
+  clearHistory();cooldown=playMs+650;revision++;acc=0;deadTimer=0;castUntil=0;
+  keys.L=keys.R=keys.J=false;last=performance.now();
+  fx=newFX();fx.rx=sim.p.x+.35;fx.ry=sim.p.y+.45;fx.ripple=1;
+  $('banner').classList.remove('on');$('toast').classList.remove('on');
+  setLayers(laws.length);sfx('rewind');if(save.settings.haptics)haptic('light');hud();
+}
+$('rewind').onclick=rewind;
 function startLevel(l: Level, isDaily = false) {
   clearTimeout(winTimer);clearTimeout(introTimer);revision++;castUntil=0;
   expires=0;dailyEvent=isDaily?eventFor(l.id.slice(6)):'';attemptDeaths=peak=0;flipped=false;dayKey=isDaily?l.id.slice(6):'';
@@ -163,12 +204,14 @@ function startLevel(l: Level, isDaily = false) {
   ($('lawIn') as HTMLInputElement).value='';$('toast').classList.remove('on');
   lvl = l; daily = isDaily; sim = new Sim(l); laws = []; fx = newFX(); playMs = 0; paused = false; busy = false; picking = false;
   ['builder', 'pause', 'result'].forEach(id => ($(id).hidden = true)); $('pick').hidden = true;
+  cinema=null;$('cinema').hidden=true;$('s-game').classList.remove('watching');
+  highlights.length=0;clearHistory();region($('s-game'),l.world);
   $('match').replaceChildren();$('match').hidden=true;show('game'); layout(); hud();
   banner(isDaily ? 'DAILY AXIOM' : `${l.id} ${l.name.toUpperCase()}`, l.text, 3.2);
   startMusic(l.world); setLayers(0);
   introTimer=window.setTimeout(()=>{
     if(paused||sim.status!=='play'||laws.length)return;
-    if(l.id==='1-1'&&!save.onboarded)toastMsg('Tap your character → Jump higher → Enact',4500);
+    if(l.id==='1-1'&&!save.onboarded)return;
     else if(l.index>0&&l.index<=12)toastMsg('◆ '+trial(l));
   },3300);
   startLoop();
@@ -176,18 +219,19 @@ function startLevel(l: Level, isDaily = false) {
 function startLoop() { cancelAnimationFrame(raf); last = performance.now(); acc = 0; raf = requestAnimationFrame(frame); }
 function stopLoop() { cancelAnimationFrame(raf); }
 function frame(now: number) {
+  if(cinema){screenReplay(now);raf=requestAnimationFrame(frame);return}
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; clock += dt;
   if (!paused) {
     acc += dt*(now<castUntil?.22:1);
     if(sim.status==='play')playMs+=dt*1000;
     while (acc >= DT) {
       acc -= DT;
-      if (sim.status === 'play') { if(duel())onlineStep(sim,keys);else sim.step({ left: keys.L, right: keys.R, jump: keys.J }); handleEvents();
+      if (sim.status === 'play') { if(!sim.tick)highlights.length=0;capture();rememberFrame(); if(duel())onlineStep(sim,keys);else sim.step({ left: keys.L, right: keys.R, jump: keys.J }); handleEvents();
         if(sim.status==='play'&&((lvl.index===13&&sim.rt>=14)||(dailyEvent==='Sprint'&&sim.rt>=8))){sim.die('reset');handleEvents()}
         if(expires&&playMs>=expires&&sim.status==='play'){
           expires=0;laws=[];sim.setLaws([]);handleEvents();hud();setLayers(0);toastMsg('Laws expired.');
         } }
-      if (sim.status === 'dead') { deadTimer -= DT; if (deadTimer <= 0) { sim.reset(); hud(); } }
+      if (sim.status === 'dead') { deadTimer -= DT; if (deadTimer <= 0) { sim.reset(); clearHistory();hud(); } }
       if (sim.status === 'won') break;
     }
     stepFX(fx, dt);
@@ -195,8 +239,16 @@ function frame(now: number) {
   if(daily&&(expires||dailyEvent==='Sprint')){
     $('match').hidden=false;$('match').textContent=dailyEvent+' · '+Math.max(0,expires?(expires-playMs)/1000:8-sim.rt).toFixed(1)+'s'
   }else if(daily)$('match').hidden=true;
-  if(lvl.index===13){$('match').hidden=false;$('match').textContent=bosses[lvl.world-1]+' · '+Math.max(0,14-sim.rt).toFixed(1)+'s'}
+  if(lvl.index===13){$('match').hidden=false;$('match').textContent='Reset in '+Math.max(0,14-sim.rt).toFixed(1)+'s'}
   present(ctx, renderWorld(sim, fx, clock, lvl.world), fx.shake, save.settings.reduced);
+  const coach=$('guide');
+  let tip='';
+  if(!paused&&sim.status==='play'&&lvl.id==='1-1'&&!save.onboarded&&playMs>3000&&!$('banner').classList.contains('on')){
+    tip=laws.length?(isTouch?'Move right and tap ↑ to jump':'Move with → and jump with Space'):
+      (isTouch?'Tap the explorer to change how you jump':'Click the explorer or press / to write a law');
+  }
+  if(sim.status==='dead'&&canRewind()&&historyFrames.length>3)tip=isTouch?'Tap ↶ to rewind':'Press Q to rewind';
+  coach.hidden=!tip;if(coach.textContent!==tip)coach.textContent=tip;
   decreeBar(); $('grav').textContent = sim.p.gdir < 0 ? 'GRAVITY: UP' : sim.phys.flip !== 'none' ? 'GRAVITY: DOWN' : '';
   raf = requestAnimationFrame(frame);
 }
@@ -218,7 +270,7 @@ function handleEvents() {
       case 'push': if (clock - lastPush > 0.15) { sfx('push'); lastPush = clock; } break;
       case 'gate_open': case 'gate_close': sfx(e); break;
       case 'decree': { const d = (lvl.decrees || [])[sim.dec - 1]; sfx('decree'); fx.shake = 0.5; banner('THE JUDGE DECREES', d ? '"' + d.text + '"' : '', 2.4, true); if (save.settings.haptics) haptic('heavy'); break; }
-      case 'die': if(!save.settings.reduced)burst(fx,p.x+.35,p.y+.4,sim.cause==='water'?'#83fbff':sim.cause==='lava'?'#ffb443':'#dee6ff',18);attemptDeaths++; deadTimer = 0.75; save.stats.deaths++; sfx('die'); fx.shake = 0.6; burst(fx, p.x + p.w / 2, p.y + p.h / 2, '#ff6b4a', 28); if (save.settings.haptics) haptic('error'); toastMsg(attemptDeaths%5===0?'Judge: Shall I lower the ceiling too?':sim.cause==='reset'?'Time reset. Your laws remain.':DEATH[sim.cause] || 'Try again.'); break;
+      case 'die': if(!save.settings.reduced)burst(fx,p.x+.35,p.y+.4,sim.cause==='water'?'#83fbff':sim.cause==='lava'?'#ffb443':'#dee6ff',18);attemptDeaths++; deadTimer = canRewind()?1.25:.75; save.stats.deaths++; sfx('die'); fx.shake = 0.6; burst(fx, p.x + p.w / 2, p.y + p.h / 2, '#ff6b4a', 28); if (save.settings.haptics) haptic('error'); toastMsg(attemptDeaths%5===0?'Judge: Shall I lower the ceiling too?':sim.cause==='reset'?'Time reset. Your laws remain.':DEATH[sim.cause] || 'Try again.'); break;
       case 'win': win(); break;
     }
   }
@@ -227,7 +279,8 @@ function handleEvents() {
 const slots = () => lvl.slots ?? 3;
 const used = () => laws.reduce((a, l) => a + ruleCost(l.rule), 0);
 function hud() {
-  $('hudName').textContent = daily ? 'DAILY AXIOM' : `${lvl.id} ${lvl.name}`;
+  $('hudName').textContent = daily ? dailyEvent.toUpperCase() : lvl.index===13?'BOSS  /  '+lvl.name:lvl.id==='lab'||duel()?lvl.name:`${lvl.id} ${lvl.name}`;
+  $('btnLaw').classList.toggle('nudge',lvl.id==='1-1'&&!save.onboarded&&!laws.length);
   const hs = $('slotsHud'); hs.innerHTML = '';
   for (let i = 0; i < slots(); i++) hs.append(el('i', i < used() ? 'f' : '', ROMAN[i]));
 }
@@ -406,8 +459,8 @@ const resume = () => { $('pause').hidden = true; paused = false; last = performa
 $('btnPause').onclick = () => { sfx('click'); openPause(); };
 $('pResume').onclick = resume;
 $('pHint').onclick = () => moreHint();
-$('pRestart').onclick = () => { sim.reset(); hud(); resume(); };
-$('pClear').onclick = () => { expires=0;laws = []; sim.setLaws([], false); sim.reset(); setLayers(0); hud(); resume(); };
+$('pRestart').onclick = () => { sim.reset(); clearHistory();hud(); resume(); };
+$('pClear').onclick = () => { expires=0;laws = []; sim.setLaws([], false); sim.reset();clearHistory();setLayers(0); hud(); resume(); };
 $('pQuit').onclick = () => { $('pause').hidden = true; if(duel())club();else if(lvl.id==='lab')openLab();else if(daily)show('title');else{renderLevels(lvl.world);show('levels')} };
 document.addEventListener('visibilitychange', () => { if (document.hidden && current === 'game' && $('result').hidden && $('builder').hidden) openPause(); });
 
@@ -420,6 +473,9 @@ function win() {
   const n=laws.length, m=minLaws(lvl), c=Math.max(peak,used());
   const lab=lvl.id==='lab', boss=lvl.index===13;
   const timeAtWin=playMs;
+  const prevTime=save.times[lvl.id];
+  if(!duel()&&!lab&&!daily&&(!prevTime||timeAtWin<prevTime))save.times[lvl.id]=Math.round(timeAtWin);
+  if(!duel())highlights.push({frame:sim.snapshot(),rules:laws.slice()});
   const medal=earned(lvl,flipped,attemptDeaths);
   const st=1+Number(c<=m)+Number(medal);
   const sig = laws.map(l => ruleKey(l.rule)).sort().join('|');
@@ -449,6 +505,9 @@ function win() {
     else if(lab){$('rTitle').textContent='Design solved';$('rText').textContent='Your level code is ready to share.'}
     else if(boss){$('rTitle').textContent=bosses[lvl.world-1]+' defeated';$('rText').textContent=finalWords[lvl.world-1]}
     else if(!daily)$('rText').textContent=(fresh?'New solution! ':'')+found+' discovered · '+(c<=m?'★ ':'☆ ')+m+' slot target · '+(medal?'◆ ':'◇ ')+trial(lvl);
+    $('timeScore').textContent=duel()?'':(timeAtWin/1000).toFixed(2)+' s'+
+      (!daily&&!lab&&prevTime?(timeAtWin<prevTime?'  ◆  New best':'  •  Best '+(prevTime/1000).toFixed(2)+' s'):'');
+    $('replay').hidden=duel()||highlights.length<4;
     $('rAgain').hidden=duel();$('rShare').hidden=duel();
     $('rMenu').textContent=tr(duel()?'Arcade':lab?'Edit':daily?'Home':'Levels');
     const ol = $('rLaws'); ol.innerHTML = ''; laws.forEach(l => ol.append(el('li', '', l.text)));
@@ -476,13 +535,15 @@ function startDaily() {startLevel(dailyLevel(today()),true)}
 /* ================= input ================= */
 const KM: Record<string, 'L' | 'R' | 'J'> = { ArrowLeft: 'L', a: 'L', A: 'L', ArrowRight: 'R', d: 'R', D: 'R', ArrowUp: 'J', w: 'J', W: 'J', ' ': 'J' };
 addEventListener('keydown', e => {
+  if(cinema){if(e.key==='Escape'||e.key==='Enter')exitReplay();return}
   if (current !== 'game'||sim.status==='won') return;
   if (document.activeElement === $('lawIn')) { if (e.key === 'Escape') closeBuilder(); return; }
   if (!$('result').hidden) return;
   if (e.key === 'Escape') { if (!$('builder').hidden) closeBuilder(); else if ($('pause').hidden) openPause(); else resume(); return; }
   if (!$('builder').hidden || !$('pause').hidden) return;
+  if(e.key.toLowerCase()==='q'&&!e.repeat){rewind();return}
   if (e.key === '/' || e.key === 'l' || e.key === 'L' || e.key === 'Enter') { e.preventDefault(); openBuilder(); return; }
-  if ((e.key === 'r' || e.key === 'R') && !e.repeat) { sim.reset(); return; }
+  if ((e.key === 'r' || e.key === 'R') && !e.repeat) { sim.reset(); clearHistory();return; }
   const k = KM[e.key]; if (k) { e.preventDefault(); keys[k] = true; }
 });
 addEventListener('keyup', e => { const k = KM[e.key]; if (k) keys[k] = false; });
@@ -547,6 +608,7 @@ $('uBuy').onclick = async () => {
 $('uRestore').onclick = async () => { const r = await restorePurchases(); if (r.ok && (r.full||r.prism)) { grant(r); $('uMsg').textContent = 'Restored.'; } else $('uMsg').textContent = r.error === 'web' ? 'Purchases are available in the app.' : 'No previous purchase found.'; };
 on('entitlement', m => { if (m.full) { save.full = true; persist(true); } });
 on('back', () => {
+  if(cinema){exitReplay();return}
   if (current === 'game') {
     if(picking){openBuilder();return}
     if (!$('builder').hidden) closeBuilder(); else if (!$('result').hidden) $('rMenu').click(); else if (!$('pause').hidden) resume(); else openPause();

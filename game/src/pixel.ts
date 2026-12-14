@@ -1,4 +1,5 @@
 // Pixel-art renderer. The world is drawn at 16 px per tile into a 384x224 buffer, then scaled up without smoothing.
+import {backdrop} from './scenery';
 import { Sim, Kind, Color, COLS, ROWS, BASE } from './engine/core';
 
 export const PX = 16, BW = COLS * PX, BH = ROWS * PX;
@@ -113,24 +114,6 @@ export const style = { suit:0, still:false };
 const inks=['#ff805f','#62f6ea','#ffcc55','#db90ff','#89f782','#ff9ae5'];
 const glow=['#74caff','#74ffed','#ff824a','#c3a3ff','#ffc761','#89f782','#ff5b78','#f6cbff'];
 // Pixel orbits are drawn in game coordinates, independent of device scale.
-function orbit(c:C2,x:number,y:number,radius:number,t:number,color:string) {
-  c.save();c.translate(x,y);
-  const light=c.createRadialGradient(0,0,radius*.7,0,0,radius*2.2);
-  light.addColorStop(0,color+'66');light.addColorStop(1,color+'00');
-  c.fillStyle=light;c.fillRect(-radius*3,-radius*3,radius*6,radius*6);
-  for(let k=-radius;k<=radius;k++){
-    const h=Math.floor(Math.sqrt(radius*radius-k*k));
-    r(c,k<0?'#473b87':'#372f72',-h,k,2*h,1);
-    r(c,k<-radius*.55?'#fdad89':k<-radius*.2?'#d97696':'#8154a2',-h,k,Math.floor(h*(1.22-k/radius*.72)),1);
-    if((k+radius)%7===0)r(c,'#351d554a',-h,k,2*h,2);
-  }
-  for(let i=0;i<360;i++){
-    const a=i*Math.PI/180,xx=Math.sin(a)*radius*1.78,yy=Math.cos(a)*radius*.36-xx*.34;
-    if(Math.cos(a)>0||xx*xx+yy*yy>radius*radius)r(c,i%6?'#f2b08c':'#ffdfac',Math.round(xx),Math.round(yy),2,2);
-  }
-  r(c,'#fff2d6',Math.round(Math.sin(t*.5)*radius*1.9),Math.round(Math.cos(t*.5)*radius*1.2),3,3);
-  c.restore();
-}
 function atmosphere(c:C2,sim:Sim,t:number,w:number) {
   c.save();
   const color=glow[w-1], p=sim.p;
@@ -146,7 +129,6 @@ function atmosphere(c:C2,sim:Sim,t:number,w:number) {
     r(c,color,dx,dy,depth===3?2:1,1);
   }
   c.globalAlpha=1;
-  if(w===4||w===8)orbit(c,sim.level.id==='demo'?181:275,sim.level.id==='demo'?115:72,sim.level.id==='demo'?34:22,t,color);
   if(w===1||w===6)for(let i=0;i<6;i++){
     const x=29+i*62;const n=Math.floor((t*23+i*41)%114);
     r(c,color+'33',x,26,1,114);r(c,color+'95',x,26+n,1,6);
@@ -178,13 +160,20 @@ function atmosphere(c:C2,sim:Sim,t:number,w:number) {
   c.restore();
 }
 function drawPlayer(c: C2, px: number, py: number, face: number, flip: boolean, frame: 'idle' | 'run' | 'air', t: number) {
+  // Silk trails the visor and falls toward the active floor.
+  const scarf=style.suit?inks[style.suit]:'#ff4735';
+  for(let i=0;i<10;i++){
+    const dx=face===1?3-i:8+i;
+    const tail=Math.round((frame==='idle'?i*.45:0)+Math.sin(t*9-i*.6)*i*.19);
+    r(c,scarf,px+dx,py+6+(flip?-tail:tail),1,2);
+  }
   const rows = frame === 'run' && Math.floor(t * 10) % 2 ? [...PLAYER.slice(0, 11), ...RUN2] : PLAYER;
   const bob = frame === 'idle' && Math.floor(t * 2) % 2 ? 1 : 0;
   for (let y = 0; y < rows.length; y++) for (let x = 0; x < 12; x++) {
     const ch = rows[y][x]; if (ch === '.') continue;
     const sx = face > 0 ? x : 11 - x, sy = flip ? rows.length - 1 - y : y;
     if (frame === 'air' && y >= 12 && !flip) continue;
-    const paint=ch==='v'?(t%4.1<.12&&y===3?PCOL.w:inks[style.suit]):ch==='w'&&style.suit&&y>6?inks[style.suit]:PCOL[ch];
+    const paint=y===6&&ch==='w'?scarf:ch==='v'?(t%4.1<.12&&y===3?PCOL.w:inks[style.suit]):ch==='w'&&style.suit&&y>6?inks[style.suit]:PCOL[ch];
     r(c, paint, px + sx, py + sy + (y < 7 ? bob : 0));
   }
   if (frame === 'air') { const fy = flip ? 0 : 12; r(c, PCOL.o, px + 2, py + fy, 8, 1); r(c, PCOL.b, px + 3, py + fy + (flip ? 1 : 0), 6, 1); }
@@ -234,7 +223,11 @@ export function stepFX(fx: FX, dt: number) {
 const [buf, bx] = canvas(BW, BH);
 export function renderWorld(sim: Sim, fx: FX, t: number, world: number, hideDead = true): HTMLCanvasElement {
   if(style.still)t=0;
-  bx.drawImage(background(world), 0, 0);
+  const shift=style.still?0:Math.round((sim.p.x-12)*.55);
+  if(backdrop(bx,world,-8-shift,-6,BW+16,BH+12)){
+    bx.fillStyle=world===4||world===8?'#070a24a8':'#04092588';
+    bx.fillRect(0,0,BW,BH);
+  }else bx.drawImage(background(world), 0, 0);
   atmosphere(bx,sim,t,world);
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const k = sim.grid[y][x]; if (k) tile(bx, sim, k, x, y, t); }
   if (sim.floodY < ROWS) flood(bx, sim, t);
@@ -318,7 +311,10 @@ function tile(c: C2, sim: Sim, k: Kind, x: number, y: number, t: number) {
     }
     case 'plate': { const h = sim.gatesOpen ? 1 : 3; r(c, p.k, px + 1, py + PX - h - 1, 14, h + 1); r(c, p.m, px + 2, py + PX - h - 1, 12, h); r(c, p.h, px + 2, py + PX - h - 1, 12, 1); break; }
     case 'goal': {
-      const w = Math.max(1, Math.round(Math.abs(Math.cos(t * 1.8)) * 5)), cx = px + 8, cy = py + 8;
+      const w = Math.round(5+Math.abs(Math.cos(t*1.8))*1.6), cx = px + 8, cy = py + 8;
+      const pool=c.createRadialGradient(cx,cy,3,cx,cy,23);
+      pool.addColorStop(0,'#ffac3377');pool.addColorStop(1,'#ff991100');c.fillStyle=pool;c.fillRect(cx-23,cy-23,46,46);
+      for(let j=0;j<6;j++){const a=t*1.7+j*1.047;r(c,'#ffdf8b',Math.round(cx+Math.cos(a)*11),Math.round(cy+Math.sin(a)*11),1,1)}
       c.globalAlpha = 0.25 + 0.15 * Math.sin(t * 4); r(c, p.l, cx - w - 3, cy - 9, w * 2 + 6, 18); c.globalAlpha = 1;
       for (let a = 0; a < 6.28; a += 0.12) { const xx = Math.round(cx + Math.cos(a) * w), yy = Math.round(cy + Math.sin(a) * 7); r(c, Math.cos(a) * Math.sin(t * 1.8) > 0 ? p.l : p.d, xx, yy, 2, 2); }
       r(c, p.h, cx + Math.round(Math.cos(t * 3) * w), cy - 7, 1, 1);

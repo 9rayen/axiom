@@ -67,7 +67,7 @@ export default function App() {
       const boot = {
         save: saved ?? undefined,
         config: {
-          onlineUrl:env.onlineUrl, compileUrl: env.compileUrl, anonKey: env.anonKey, platform: Platform.OS, version: '2.0.0',
+          onlineUrl:env.onlineUrl, compileUrl: env.compileUrl, anonKey: env.anonKey, platform: Platform.OS, version: '2.1.0',
           prices,priceLabel: price || (env.devUnlock&&!rcKey?'Test':'in store'), devUnlock: env.devUnlock && !rcKey
         }
       };
@@ -158,4 +158,4 @@ export default function App() {
   );
 }
 
-const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: '#0b1115' } });
+const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: '#110329' } });

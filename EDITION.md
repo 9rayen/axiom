@@ -1,4 +1,10 @@
-# AXIOM 2 development build
+# AXIOM 2.1 development build
+
+The menu and eight environments use embedded offline artwork. The campaign and Workshop let players tap the curved arrow or press Q to rewind up to two seconds, including briefly after a fall. Deaths and elapsed time still count. Bosses, daily rooms and multiplayer disable rewind.
+
+The results screen offers a replay of up to ten seconds of the winning attempt. Replays use recorded frames and award no additional progress. Personal best times stay on this device.
+
+Run npm run check-picker in game/ to exercise the boss routes and daily calendar.
 
 ## Play and verify
 

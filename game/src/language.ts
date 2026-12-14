@@ -4,6 +4,7 @@ const strings:Record<string,[string,string]>={
   Play:['Jouer','العب'],Continue:['Continuer','تابع'],'Daily Axiom':['Défi du jour','تحدّي اليوم'],
   Workshop:['Atelier','الورشة'],Arcade:['Arcade','ساحة اللعب'],Codex:['Codex','سجل القوانين'],
   Settings:['Options','الإعدادات'],Worlds:['Mondes','العوالم'],'New law':['Nouvelle loi','قانون جديد'],
+  Replay:['Revoir','إعادة العرض'],Done:['Fermer','تم'],
   Hint:['Indice','تلميح'],'Write my own':['Écrire','اكتب قانونك'],'Use the picker':['Choisir','اختر قانونًا'],
   Enact:['Appliquer','طبّق'],Preview:['Aperçu','معاينة'],Resume:['Reprendre','تابع'],
   'Show a hint':['Indice','تلميح'],'Restart, keep laws':['Rejouer avec les lois','أعد مع القوانين'],
@@ -38,7 +39,7 @@ export function tr(s:string){const lang=save.settings.language;
 }
 export function language(){
   document.documentElement.lang=save.settings.language;
-  document.querySelectorAll<HTMLElement>('#s-title .tag, #s-title button:not(#tPlay), #s-settings h2, #s-worlds h2, #s-codex h2, #btnLaw, #pause button, #rNext, #rShare, #rAgain, #bHint, #lDoes, #billT+.lab').forEach(node=>{
+  document.querySelectorAll<HTMLElement>('#s-title .tag, #s-title button:not(#tPlay), #s-settings h2, #s-worlds h2, #s-codex h2, #btnLaw, #pause button, #rNext, #replay, #endReplay, #rShare, #rAgain, #bHint, #lDoes, #billT+.lab').forEach(node=>{
     node.dataset.original??=node.textContent||'';node.textContent=tr(node.dataset.original);
   });
 }

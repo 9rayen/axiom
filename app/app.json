@@ -2,13 +2,13 @@
   "expo": {
     "name": "AXIOM",
     "slug": "axiom",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "orientation": "landscape",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0b1115",
+    "backgroundColor": "#110329",
     "newArchEnabled": true,
-    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#0b1115" },
+    "splash": { "image": "./assets/icon.png", "resizeMode": "contain", "backgroundColor": "#110329" },
     "ios": {
       "bundleIdentifier": "com.rayenbounassif.axiom",
       "buildNumber": "1",
@@ -20,12 +20,12 @@
     "android": {
       "package": "com.rayenbounassif.axiom",
       "versionCode": 1,
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0b1115" },
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#110329" },
       "permissions": ["RECORD_AUDIO", "com.android.vending.BILLING"],
       "blockedPermissions": ["android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"]
     },
     "plugins": [
-      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 220, "backgroundColor": "#0b1115" }],
+      ["expo-splash-screen", { "image": "./assets/icon.png", "imageWidth": 220, "backgroundColor": "#110329" }],
       "expo-status-bar",
       ["expo-screen-orientation", { "initialOrientation": "LANDSCAPE" }],
       ["expo-speech-recognition", {
